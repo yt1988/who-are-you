@@ -2004,7 +2004,7 @@ export const TEXT = {
   "user-agent": {
     "en": {
       "seo_title": "User Agent Check: what browser and system do sites think you use? · Who Are You",
-      "seo_desc": "Free user agent check: your User-Agent string and client hints (Sec-CH-UA, platform), the system and browser they claim, and whether the JavaScript engine, graphics card and hints agree with them.",
+      "seo_desc": "Free user agent check: your UA and client hints, the system and browser they claim, and whether the JS engine and GPU agree. It also shapes your fingerprint.",
       "seo_kw": "user agent check, what is my user agent, user agent string, client hints, Sec-CH-UA, user agent spoofing check",
       "h1": "User agent check",
       "og_sub": "What browser and system do sites think you use?",
@@ -2027,7 +2027,7 @@ export const TEXT = {
     },
     "zh-CN": {
       "seo_title": "UA 检测：网站以为你用什么浏览器和系统？ · 你是谁",
-      "seo_desc": "免费 User-Agent 检测：查看你的 UA 字符串和 Client Hints（Sec-CH-UA、平台），它们声称的系统和浏览器，以及 JS 引擎、显卡跟它们对不对得上。",
+      "seo_desc": "免费 UA 检测：查看 UA 字符串、Client Hints，核对它们声称的系统、浏览器与 JS 引擎、显卡是否一致。它也是设备指纹的一部分，会暴露你不想公开的信息。",
       "seo_kw": "UA 检测, User-Agent 检测, 我的 UA, UA 查询, Client Hints, Sec-CH-UA, UA 伪装检测, 浏览器 UA",
       "h1": "UA 检测",
       "og_sub": "网站以为你用什么浏览器和系统？",
@@ -2050,7 +2050,7 @@ export const TEXT = {
     },
     "zh-TW": {
       "seo_title": "UA 檢測：網站以為你用什麼瀏覽器和系統？ · 你是誰",
-      "seo_desc": "免費 User-Agent 檢測：查看你的 UA 字串和 Client Hints（Sec-CH-UA、平台），它們聲稱的系統和瀏覽器，以及 JS 引擎、顯示卡跟它們對不對得上。",
+      "seo_desc": "免費 UA 檢測：查看 UA 字串、Client Hints，核對它們聲稱的系統、瀏覽器與 JS 引擎、顯示卡是否一致。它也是裝置指紋的一部分，會暴露你不想公開的資訊。",
       "seo_kw": "UA 檢測, User-Agent 檢測, 我的 UA, UA 查詢, Client Hints, Sec-CH-UA, UA 偽裝檢測, 瀏覽器 UA",
       "h1": "UA 檢測",
       "og_sub": "網站以為你用什麼瀏覽器和系統？",
@@ -2073,7 +2073,7 @@ export const TEXT = {
     },
     "ja": {
       "seo_title": "ユーザーエージェント確認：サイトから見たブラウザと OS · あなたは誰",
-      "seo_desc": "無料のユーザーエージェント確認：User-Agent 文字列とクライアントヒント（Sec-CH-UA、プラットフォーム）、そこで名乗っている OS とブラウザを表示し、JavaScript エンジン・GPU・ヒントと一致しているかを調べます。",
+      "seo_desc": "無料 UA チェック：UA 文字列と Client Hints が名乗る OS・ブラウザを JS エンジン・GPU と照合。UA は端末識別や指紋にも使われます。",
       "seo_kw": "ユーザーエージェント 確認, UA 確認, User-Agent, クライアントヒント, Sec-CH-UA, UA 偽装",
       "h1": "ユーザーエージェント確認",
       "og_sub": "サイトから見たあなたのブラウザと OS",
@@ -2096,7 +2096,7 @@ export const TEXT = {
     },
     "ko": {
       "seo_title": "UA 검사: 사이트는 내 브라우저와 시스템을 뭐라고 볼까? · 당신은 누구",
-      "seo_desc": "무료 사용자 에이전트(UA) 검사: User-Agent 문자열, 클라이언트 힌트(Sec-CH-UA, 플랫폼), 그것이 주장하는 시스템과 브라우저를 보여 주고, JavaScript 엔진, 그래픽 카드, 힌트가 서로 맞는지 확인해요.",
+      "seo_desc": "무료 UA 검사: UA 문자열과 클라이언트 힌트가 주장하는 OS·브라우저가 JS 엔진·GPU와 맞는지 확인. UA는 기기 식별과 핑거프린트에도 쓰여요.",
       "seo_kw": "UA 검사, 사용자 에이전트 확인, 내 user agent, user agent 문자열, 클라이언트 힌트, Sec-CH-UA, UA 위장 확인",
       "h1": "사용자 에이전트(UA) 검사",
       "og_sub": "사이트는 내 브라우저와 시스템을 뭐라고 볼까?",
@@ -2119,7 +2119,7 @@ export const TEXT = {
     },
     "de": {
       "seo_title": "User-Agent-Check: Welchen Browser und welches System sehen Websites? · Wer bist du?",
-      "seo_desc": "Kostenloser User-Agent-Check: dein User-Agent-String, die Client Hints (Sec-CH-UA, Plattform), das System und der Browser, die sie angeben, und ob JavaScript-Engine, Grafikkarte und Client Hints dazu passen.",
+      "seo_desc": "Kostenloser UA-Test: dein User-Agent und die Client Hints, System und Browser wie angegeben, und ob Engine und GPU passen. Der UA gehört auch zum Fingerabdruck.",
       "seo_kw": "User-Agent Check, was ist mein User-Agent, User-Agent String, Client Hints, Sec-CH-UA, User-Agent Spoofing erkennen",
       "h1": "User-Agent-Check",
       "og_sub": "Welchen Browser und welches System sehen Websites bei dir?",
@@ -2142,7 +2142,7 @@ export const TEXT = {
     },
     "fr": {
       "seo_title": "Vérification du user agent : quel navigateur et quel système les sites voient-ils ? · Qui êtes-vous ?",
-      "seo_desc": "Vérification gratuite du user agent : votre chaîne User-Agent, les client hints (Sec-CH-UA, plateforme), le système et le navigateur qu’ils annoncent, et si le moteur JavaScript, la carte graphique et les client hints sont d’accord avec eux.",
+      "seo_desc": "Test gratuit du user agent : votre UA et les client hints, le système et le navigateur annoncés, et si moteur et GPU concordent. L’UA nourrit aussi l’empreinte.",
       "seo_kw": "vérifier user agent, quel est mon user agent, chaîne user agent, client hints, Sec-CH-UA, détection user agent modifié",
       "h1": "Vérification du user agent",
       "og_sub": "Quel navigateur et quel système les sites vous prêtent-ils ?",
@@ -2165,7 +2165,7 @@ export const TEXT = {
     },
     "es": {
       "seo_title": "Test de user agent: ¿qué navegador y sistema creen las webs que usas? · ¿Quién eres?",
-      "seo_desc": "Test gratuito de user agent: tu cadena User-Agent, las client hints (Sec-CH-UA, plataforma), el sistema y el navegador que dicen tener, y si el motor de JavaScript, la tarjeta gráfica y las hints encajan con ellos.",
+      "seo_desc": "Test gratis de user agent: tu UA y las client hints, el sistema y navegador que declaran, y si motor y GPU concuerdan. La UA también forma parte de la huella.",
       "seo_kw": "test user agent, cuál es mi user agent, cadena user agent, client hints, Sec-CH-UA, detectar user agent falso",
       "h1": "Test de user agent",
       "og_sub": "¿Qué navegador y sistema creen las webs que usas?",
@@ -2188,7 +2188,7 @@ export const TEXT = {
     },
     "pt": {
       "seo_title": "Teste de user agent: que navegador e sistema os sites acham que você usa? · Quem é você?",
-      "seo_desc": "Teste grátis de user agent: sua string User-Agent, as client hints (Sec-CH-UA, plataforma), o sistema e o navegador que elas dizem ter, e se o motor de JavaScript, a placa de vídeo e as hints batem com eles.",
+      "seo_desc": "Teste grátis de user agent: sua UA e as client hints, o sistema e o navegador declarados, e se motor e GPU batem. A UA também faz parte da impressão digital.",
       "seo_kw": "teste user agent, qual é meu user agent, string user agent, client hints, Sec-CH-UA, detectar user agent falso",
       "h1": "Teste de user agent",
       "og_sub": "Que navegador e sistema os sites acham que você usa?",
@@ -2211,7 +2211,7 @@ export const TEXT = {
     },
     "ru": {
       "seo_title": "Проверка User-Agent: какой браузер и систему видят сайты? · Кто вы?",
-      "seo_desc": "Бесплатная проверка User-Agent: ваша строка User-Agent, client hints (Sec-CH-UA, платформа), система и браузер, которые они называют, и согласуются ли с ними движок JavaScript, видеокарта и client hints.",
+      "seo_desc": "Бесплатная проверка User-Agent: ваша строка UA и client hints, заявленные система и браузер, и совпадают ли с ними движок и GPU. UA также входит в отпечаток.",
       "seo_kw": "проверка user agent, какой у меня user agent, строка user agent, client hints, Sec-CH-UA, обнаружение подмены user agent",
       "h1": "Проверка User-Agent",
       "og_sub": "Какой браузер и систему видят у вас сайты?",
