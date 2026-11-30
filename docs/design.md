@@ -773,3 +773,15 @@ Tests: `npm test` (49), `npm run smoke:quick` (the block exists and is filled in
 links are local, and the two beacons fire in a test-injected shell page), `npm run touch -- en` and a phone scan of the
 block's controls (24×24). The first screen's inline styles moved from 13,000 to 13,500 characters, all of it the folded
 block's rules.
+
+## 2026-11-30 — the screen row's scale is the one its size implies
+
+The screen row printed `devicePixelRatio` as the display's "×", next to a size that `physicalScreen()` had recovered
+by trying the system's usual scales. Those agree only when the page is not zoomed: a 6K panel at 2× with the page at
+115% reads 3008×1692 CSS and dpr 2.3, the size is found at 2× (6016×3384), and the row said "6016×3384 · 2.3 倍" — a
+factor no panel has, and one the size beside it contradicts. The row now shows `physical size / CSS size`, the factor
+the two numbers it prints imply; on an unzoomed page that is the same number as before. The tooltip already says the
+screen is the one the window is on, not necessarily the main one, which is what a Mac with the lid shut reports.
+
+Checked in a mocked page with the reported values (3008×1692, dpr 2.3, window 1709×1346): the row reads
+"6016×3384 · 2× · 24-bit color" with no page error. `npm run build`, `npm test` (49) and `npm run smoke:quick` pass.

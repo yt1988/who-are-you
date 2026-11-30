@@ -452,12 +452,16 @@ import { exifOf } from "./exif.mjs";
     if (hi.formFactors && hi.formFactors.length) txt("form", hi.formFactors.join(" · ")); else na("form");
     // a page loaded out of sight (a background pane, a prerender) can read a 0-wide screen for a moment
     if (!screen.width) await within(new Promise(r => { const f = () => screen.width ? r() : setTimeout(f, 200); f(); }), 3000, null);
-    const s = screen, dpr = Math.round((devicePixelRatio || 1) * 100) / 100;
+    const s = screen, raw = devicePixelRatio || 1;
     // in physical pixels: screen.width is after the system's scaling (a 4K monitor at 150% reports 2560×1440)
-    const [pw, ph] = s.width ? physicalScreen(s.width, s.height, devicePixelRatio || 1, { w: innerWidth, h: innerHeight }) : [0, 0];
+    const [pw, ph] = s.width ? physicalScreen(s.width, s.height, raw, { w: innerWidth, h: innerHeight }) : [0, 0];
+    // the factor the two numbers beside it imply, not devicePixelRatio alone: the ratio also counts the page's zoom
+    // (a 6K at 2× with the page at 115% reads 2.3), while the size is recovered at the screen's own 2×, so printing
+    // the raw ratio next to that size said "6016×3384 · 2.3 倍", which is not a scale any panel has (2026-11-30)
+    const sc = s.width && pw ? Math.round((pw / s.width) * 100) / 100 : Math.round(raw * 100) / 100;
     R.screen = s.width ? pw + "×" + ph : t("v_unknown");
     if (!s.width) na("screen");
-    else txt("screen", t("scr_v", { w: pw, h: ph, dpr, d: s.colorDepth }), { why: t("scr_which") + "\n" + t("scr_css", { w: s.width, h: s.height }) + "\n" + t("scr_avail", { w: s.availWidth, h: s.availHeight, iw: innerWidth, ih: innerHeight }) });
+    else txt("screen", t("scr_v", { w: pw, h: ph, dpr: sc, d: s.colorDepth }), { why: t("scr_which") + "\n" + t("scr_css", { w: s.width, h: s.height }) + "\n" + t("scr_avail", { w: s.availWidth, h: s.availHeight, iw: innerWidth, ih: innerHeight }) });
     if (navigator.hardwareConcurrency) txt("cpu", tn("cores", navigator.hardwareConcurrency, { n: navigator.hardwareConcurrency })); else na("cpu");
     if (navigator.deviceMemory) txt("mem", t("mem_v", { n: navigator.deviceMemory })); else na("mem");
     txt("touch", [t("touch_v", { n: navigator.maxTouchPoints || 0 }), t(mq("(pointer: coarse)") ? "ptr_coarse" : "ptr_fine"),
