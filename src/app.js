@@ -35,12 +35,15 @@ import { exifOf } from "./exif.mjs";
   const dn = type => { try { return new Intl.DisplayNames([LANG], { type }); } catch (e) { return null; } };
   const REG = dn("region"), LNG = dn("language");
   // Cloudflare names cities in English ("Tokyo"): in the languages that write them in another script, the city's own
-  // name in that language (scripts/cities.mjs, public/assets/city/), loaded on those pages only; any other stays as is
+  // name in that language (the 1ms.dog shell's assets/city/ is the canonical copy, separator included; it is copied to
+  // public/assets/city/), loaded on those pages only; any other stays as is
   let CITIES = {};
   const citiesP = ["ja", "ko", "zh-CN", "zh-TW", "ru"].includes(LANG)
     ? fetch("/assets/city/" + LANG.toLowerCase() + ".json").then(r => r.ok ? r.json() : {}).then(m => { CITIES = m || {}; }).catch(() => {}) : Promise.resolve();
   const cityName = s => s ? CITIES[String(s).toLowerCase()] || s : s;
-  // a city and its region, named in the page's language, the region left out when it says the same ("東京, 東京")
+  // the list separator each table asks for ("，" on Chinese pages, "、" on Japanese, ", " elsewhere)
+  const citySep = () => CITIES._sep || ", ";
+  // a city and its region, named in the page's language, the region left out when it says the same ("東京、東京")
   const place = (...parts) => parts.filter(Boolean).map(cityName).filter((p, i, a) => a.indexOf(p) === i);
   // (Taiwan: "中国台湾 / Taiwan, China" and China's flag, in every language; src/regions.mjs)
   const country = cc => { if (cc === "TW") return TW[LANG]; try { return REG ? REG.of(cc) : cc; } catch (e) { return cc; } };
@@ -282,7 +285,7 @@ import { exifOf } from "./exif.mjs";
     row("ip", flagged(null, j.ip + " · IPv" + j.v, ipqsOf(j.ip)));
     // (the place and the point are an IP database's guess for the address, said so on the row itself)
     await within(citiesP, 1500, null);
-    row("geo", c.country ? flagged(c.country, [...place(c.city, c.region), country(c.country)].join(", ") + t("ex_geo")) : esc(t("v_empty")), c.country ? { why: t("ex_geo_why") } : { na: true });
+    row("geo", c.country ? flagged(c.country, [...place(c.city, c.region), country(c.country)].join(citySep()) + t("ex_geo")) : esc(t("v_empty")), c.country ? { why: t("ex_geo_why") } : { na: true });
     // (the label says the IP's place; this line says in words that it is not the visitor's own. 1ms-shell#126)
     if (c.country) note("geo", t("s_geo_note"), t("s_geo_note_short"));
     if (c.latitude != null) txt("coords", [(+c.latitude).toFixed(2) + ", " + (+c.longitude).toFixed(2), c.postalCode].filter(Boolean).join(" · ") + t("ex_geo"), { why: t("ex_geo_why") }); else na("coords", "v_empty");
@@ -2022,7 +2025,7 @@ import { exifOf } from "./exif.mjs";
     }
     // (the city is the address's, from an IP database: said so on hover or tap, not in the sentence, which reads as prose)
     if (keys.includes("city")) {
-      blank("city", shared && !P.city ? esc(t("masked")) : P.cc ? flagged(P.cc, [...place(P.city), country(P.cc)].join(", ")) : U, BLANKS.city,
+      blank("city", shared && !P.city ? esc(t("masked")) : P.cc ? flagged(P.cc, [...place(P.city), country(P.cc)].join(citySep())) : U, BLANKS.city,
         shared && !P.city ? t("masked_why") : P.cc ? t("ex_geo_why") : "");
       BL.city.classList.toggle("hid", shared && !P.city);
     }

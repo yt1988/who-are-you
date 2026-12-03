@@ -10,7 +10,7 @@ function fixture() {
   const calls = [], classes = {};
   const context = {
     esc: x => x, t: (k, v) => v ? `${k}:${JSON.stringify(v)}` : k,
-    flagged: (c, text) => c + ":" + text, country: c => c, place: c => c ? [c] : [],
+    flagged: (c, text) => c + ":" + text, country: c => c, place: c => c ? [c] : [], citySep: () => ", ",
     language: x => x, tzLabel: x => x,
     BLANKS: Object.fromEntries(blankKeys.map(k => [k, [k]])),
     BL: { city: { classList: { toggle: (k, value) => { classes[k] = value; } } } },

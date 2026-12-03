@@ -62,8 +62,8 @@ shift. `CHROME_PATH=…` picks the browser for the smoke tests.
 
 - `npm run models`: Android model codes → names, from Google Play's device list and MobileModels (writes
   `public/assets/m/`, licensed CC BY-NC-SA 4.0 as MobileModels is). Monthly.
-- `node scripts/cities.mjs`: city names in ja, ko, zh-CN, zh-TW and ru for the English names Cloudflare gives, from
-  Wikidata (CC0; writes `public/assets/city/`). Rarely.
+- City names in ja, ko, zh-CN, zh-TW and ru: the canonical tables (Wikidata, CC0) and the separator each language
+  uses live in the 1ms.dog shell's `assets/city/`; `public/assets/city/` here is a copy of them. Rarely.
 - iPhone and iPad screens in `src/models.mjs`: by hand, when Apple ships a new screen size (usually September).
 - `LATEST` in `src/infer.mjs`: the newest stable Chrome, Edge and Firefox major versions (`freshOf` never guesses
   past them; a newer version is "unknown"). Monthly, or when a release ships.
