@@ -798,3 +798,22 @@ once, so no line is reserved and nothing shifts afterwards.
 Checked in a mocked page (Tor's Android UA, `Atlantic/Reykjavik`, a `Mozilla` WebGL renderer): the OS row reads
 `Android 10（防指纹浏览器统一上报的系统版本）`; a Chrome control on `Asia/Tokyo` shows no note, and neither page logs
 an error. `npm run build`, `npm test` (49) and `npm run smoke:quick` pass.
+
+## 2026-12-04 — the automation check waits for proof (#158)
+
+#158 was a visitor on Opera 141 / Windows 10, in what reads as a virtual or remote session, shown as
+`c_bot_headless`. `autoTraces()` counted five weak signs and called any two of them a headless browser: a zero
+outer/inner width, no `navigator.languages`, and no `window.chrome` on Chromium. A minimized or background window, a
+remote desktop session and a virtual machine can report a zero frame while the page inside still has a width (the
+report: outer 0×0, inner 2439), and Opera is Chromium without a guaranteed `window.chrome`.
+
+Now a zero-size frame is listed in the row's tooltip — only while `document.visibilityState === "visible"`, since a
+hidden window explains itself — but never counts toward the verdict. `no window.chrome` is skipped for Opera's `OPR/`
+user agent. The headless verdict needs either the user agent's own `HeadlessChrome`, or a Chromium browser with empty
+languages *and* no `window.chrome`. Driver globals (`cdp`) and Electron are unchanged: they are evidence on their own.
+The signals that were seen now travel into the report dialog's raw data (`auto`), so the next report of this kind shows
+which of them fired; `navigator.webdriver` still gives its own `c_bot_bad` before this row is consulted.
+
+Tests: `test/auto.test.mjs` runs `autoTraces()` against a mocked window, document and navigator for the #158 shape
+(Opera, zero frame, ten languages, hidden and visible), Opera without `window.chrome`, empty languages + no chrome,
+`HeadlessChrome`, driver globals and Electron. `npm test` (53) and `npm run smoke:quick` pass.

@@ -1292,17 +1292,23 @@ import { exifOf } from "./exif.mjs";
 
   // What gives an automation tool away in the page itself, read without a permission: a headless browser's traces, a
   // driver's injected globals (Selenium, Puppeteer, Playwright, PhantomJS, Nightmare), or an Electron app's process.
-  // One weak headless sign alone proves nothing; two, or the user agent's own "HeadlessChrome", do
+  // A zero-size window proves nothing: a minimized or background window, a remote desktop session and a virtual machine
+  // all report one, and a Chromium browser need not expose window.chrome (Opera's builds may not). So a headless
+  // verdict needs the user agent's own "HeadlessChrome", or a Chromium browser with no languages *and* no
+  // window.chrome; the rest is listed as what was seen, not counted (#158)
   function autoTraces() {
     const w = window, ua = navigator.userAgent, says = [];
     const chromeUA = /Chrome\/|Chromium\/|Edg\//.test(ua) && !/Android/.test(ua);
-    if (/HeadlessChrome/i.test(ua)) says.push("HeadlessChrome in the user agent");
-    if (w.outerWidth === 0) says.push("outerWidth 0");
-    if (w.outerHeight === 0) says.push("outerHeight 0");
-    if (innerWidth === 0) says.push("innerWidth 0");
-    if (!(navigator.languages || []).length) says.push("navigator.languages empty");
-    if (chromeUA && !w.chrome) says.push("no window.chrome");
-    const headless = /HeadlessChrome/i.test(ua) || says.length >= 2;
+    const headlessUA = /HeadlessChrome/i.test(ua);
+    // (a window on a hidden desktop or minimized still runs the page with a width: read its frame, say so, but never
+    // let it be proof on its own)
+    if (document.visibilityState === "visible" && (w.outerWidth === 0 || w.outerHeight === 0 || innerWidth === 0)) says.push("zero-size window");
+    const noLangs = !(navigator.languages || []).length;
+    if (noLangs) says.push("navigator.languages empty");
+    const noChrome = chromeUA && !/OPR\//.test(ua) && !w.chrome;
+    if (noChrome) says.push("no window.chrome");
+    if (headlessUA) says.push("HeadlessChrome in the user agent");
+    const headless = headlessUA || (noLangs && noChrome);
     const globals = Object.keys(w).filter(k => /^(cdc_|__playwright|__puppeteer|__nightmare|callPhantom|_phantom|domAutomation|_selenium)/.test(k));
     const electron = !!(w.process && w.process.versions && w.process.versions.electron);
     const list = [...(headless ? ["headless"] : []), ...(globals.length ? ["cdp"] : []), ...(electron ? ["electron"] : [])];
@@ -1325,7 +1331,7 @@ import { exifOf } from "./exif.mjs";
     txt("webdriver", t(R.webdriver ? "wd_yes" : "wd_no"));
     // (a headless browser, a driver's injected globals, or an Electron app: the page itself says so, no permission)
     const at = autoTraces();
-    R.auto = at.list;
+    R.auto = at.list; R.autoWhy = at.why;
     txt("auto", R.auto.length ? R.auto.map(k => t("auto_" + k)).join(" · ") : t("auto_none"), { why: at.why });
     // (the identity strings a user-agent switcher forgets: they say Chromium, Firefox or WebKit on their own)
     R.vendor = navigator.vendor; R.productSub = navigator.productSub;
@@ -2235,7 +2241,8 @@ import { exifOf } from "./exif.mjs";
       const data = { portrait: sharedPortrait(false), raw: { wgpu: R.wgpu ? [R.wgpuLo, R.wgpu] : null,
         gpu: R.gpuRaw || null, screen: [screen.width, screen.height, devicePixelRatio], hints: { platform: hi.platform, platformVersion: hi.platformVersion, model: hi.model, mobile: hi.mobile },
         engine: R.engine || null, lies: R.lies && R.lies.list.length ? R.lies.list.slice(0, 12) : undefined, kbd: R.kbd || null, sysFonts: R.sysFonts || [], voices: [...new Set((R.voices || []).map(v => v.split(/[-_]/)[0]))],
-        tz: R.tz, langs: R.langs, rtt: [R.rttB == null ? null : Math.round(R.rttB), c.clientTcpRtt || null], http: c.httpProtocol || null } };
+        tz: R.tz, langs: R.langs, rtt: [R.rttB == null ? null : Math.round(R.rttB), c.clientTcpRtt || null], http: c.httpProtocol || null,
+        auto: R.autoWhy || null } };
       // what a visitor most often says is wrong, as "label: value" to pick from when they write nothing else: the graphics
       // card, the time zone check, the screen, the language check, the system, the system languages, the browser, then
       // any other check that gave them away (the reports so far, most frequent first). Only for a page-level report:
