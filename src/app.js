@@ -434,7 +434,10 @@ import { exifOf } from "./exif.mjs";
     const claim = dv.os === "Windows" && dv.osv === "11" && !navigator.brave ? winByFonts() : null;
     if (claim && claim !== "11") { R.osClaim = "Windows 11"; dv.osv = claim; }
     R.osTxt = [dv.os, dv.osv].filter(Boolean).join(" ");
-    txt("os", R.osClaim ? t("os_claim", { os: R.osTxt, claim: R.osClaim }) : R.osTxt || navigator.platform || "–");
+    // Tor and Firefox with resistFingerprinting freeze the system version in the user agent (Android 10, Windows 10,
+    // macOS 10.15): a true Android 10 read as this site's mistake (#153), so say where the value comes from, as the
+    // time zone's stand-in already does (#154)
+    txt("os", (R.osClaim ? t("os_claim", { os: R.osTxt, claim: R.osClaim }) : R.osTxt || navigator.platform || "–") + (rfp() ? t("os_rfp") : ""));
     const b = browser(ua, hi.fullVersionList || hi.brands || []);
     R.br = b;
     R.browser = [b.name, b.v].filter(Boolean).join(" ");

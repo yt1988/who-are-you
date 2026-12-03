@@ -785,3 +785,16 @@ screen is the one the window is on, not necessarily the main one, which is what 
 
 Checked in a mocked page with the reported values (3008×1692, dpr 2.3, window 1709×1346): the row reads
 "6016×3384 · 2× · 24-bit color" with no page error. `npm run build`, `npm test` (49) and `npm run smoke:quick` pass.
+
+## 2026-12-03 — the OS row says when its version is a stand-in (#154)
+
+Tor Browser and Firefox with resistFingerprinting report one frozen system version to every site (Android 10,
+Windows 10, macOS 10.15). #153 was a visitor on Tor reading a true Android 10 as the site's mistake. The condition is
+the same `rfp()` heuristic that feeds the time zone's `c_tz_rfp` check: when it is true, the OS row carries a short
+parenthetical in the same inline style as the time zone's China note —「防指纹浏览器统一上报的系统版本」/ "the system
+version fingerprint-resistant browsers report" — in all ten languages (key `os_rfp`). It is written with the value,
+once, so no line is reserved and nothing shifts afterwards.
+
+Checked in a mocked page (Tor's Android UA, `Atlantic/Reykjavik`, a `Mozilla` WebGL renderer): the OS row reads
+`Android 10（防指纹浏览器统一上报的系统版本）`; a Chrome control on `Asia/Tokyo` shows no note, and neither page logs
+an error. `npm run build`, `npm test` (49) and `npm run smoke:quick` pass.
