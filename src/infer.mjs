@@ -292,13 +292,16 @@ export function checks(x) {
   // (Firefox's resistFingerprinting gives every site the same stand-in clock: it hides the zone, and shows the setting)
   else if (x.rfp) out.tz = ["warn", "c_tz_rfp", { a: x.ipTzOff }];
   else out.tz = [tzCC(x.tz) === x.ipcc ? "warn" : "bad", tzCC(x.tz) === x.ipcc ? "c_tz_near" : "c_tz_off", { a: x.ipTzOff, b: x.tzOff, za: x.ipTz || null, zb: x.tz }];
-  // the browser language against the address's country
-  // (any language on the list that points to the address's country, or is widely spoken there, will do: en-IN or
-  // Tamil in India, Chinese in Singapore, Spanish in Mexico; English first otherwise says little, whatever its variant)
-  const lcc = langCC((x.langs || [])[0]);
+  // the browser language against the address's country, read the way the portrait reads it (#163): the first language
+  // that is not English and names a country. English is every device's default and says little, so an en-US further
+  // down the list must not answer for the visitor: it made a US exit read "your language matches" while the portrait,
+  // skipping English, said China (#162). A language widely spoken in the IP's country still counts (Chinese in
+  // Singapore, Spanish in Mexico, Tamil in India)
+  const tag = (x.langs || []).find(l => !/^en\b/i.test(l) && langCC(l));
+  const lcc = tag ? langCC(tag) : null;
   if (!x.ipcc || !x.langs) out.lang = null;
-  else if (x.langs.some(l => langCC(l) === x.ipcc || (!/^en\b/i.test(l) && spokenIn(l).includes(x.ipcc)))) out.lang = ["ok", "c_lang_ok", {}];
-  else if (!lcc || /^en\b/i.test(x.langs[0])) out.lang = ["info", "c_lang_info", {}];
+  else if (tag && (lcc === x.ipcc || spokenIn(tag).includes(x.ipcc))) out.lang = ["ok", "c_lang_ok", {}];
+  else if (!tag) out.lang = ["info", "c_lang_info", {}];
   else out.lang = ["warn", "c_lang_warn", { cc: lcc }];
   // split routing: the exits seen by different kinds of destination (x.exits, set once they are all in)
   if (!x.exits) out.split = null;

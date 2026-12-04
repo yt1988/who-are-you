@@ -836,3 +836,20 @@ Tests: `test/geo.test.mjs` runs `geoLine()` with a city (keeping the table's sep
 region is not in the value) and neither; `npm test` (56) and `npm run smoke:quick` pass. Rendered with the #160 shape
 (city "", region Shanghai, myip "中国 上海"): the geo row reads「中国（IP 库没给到城市）」with the region note, the exit
 row reads「209.9.1.2 · 中国 上海（按 IP 估）」with its note, and the portrait's city is「中国」.
+
+## 2026-12-04 — the language check reads the same language the portrait does (#163)
+
+#162 (and #157 before it) put two sentences side by side: the portrait said "Your language settings point to China"
+while the Language vs IP check said "Your language matches United States". Both were true under their own rules. The
+portrait skips English — every device ships it — and used the zh-CN further down the list; the check accepted any entry
+that matched the address's country, so en-US answered for the visitor.
+
+The check now picks the same tag: the first language that is not English and names a country (`src/infer.mjs`). If it
+points to the IP's country, or is widely spoken there, the check passes; a list with only English stays `info` ("English
+is used everywhere"); otherwise it warns `c_lang_warn`, and the existing emigrant note (clock and DNS in the IP's
+country too) turns that into `c_lang_abroad`. English further down the list no longer answers for the visitor, which
+also closes a false pass: a Chinese speaker on a US exit used to read "matches" because their list carried en-US.
+
+Tests: `test/infer.test.mjs` carries the #162 list (`en-US`, `en`, `zh-CN`, `ja`) with a US address: the portrait and
+the check both point to China, the check is `c_lang_warn`, and with a New York clock and US DNS it becomes
+`c_lang_abroad`. English alone on a US address stays `info`. `npm test` (56) and `npm run smoke:quick` pass.

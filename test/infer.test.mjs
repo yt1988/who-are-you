@@ -48,6 +48,15 @@ test("nationality: the language first, plain English defers to the time zone", (
   assert.equal(checks({ langs: ["zh-TW"], ipcc: "SG" }).lang[0], "warn");   // Traditional Chinese points to Taiwan, Hong Kong
   assert.deepEqual(nationality({ langs: ["zh-CN", "en-US"], tz: "Asia/Kuala_Lumpur", ipcc: "SG" }), { cc: "MY", from: ["langs", "tz"] });
   assert.deepEqual(nationality({ langs: ["zh-CN"], tz: "Asia/Tokyo", ipcc: "JP" }), { cc: "CN", from: ["langs"] });
+  // #162/#163: a US exit, but the language that identifies the visitor is Chinese. The portrait already pointed to
+  // China; this check now reads the same list the same way, instead of letting en-US answer for the visitor
+  const bilingual = { langs: ["en-US", "en", "zh-CN", "ja"], ipcc: "US" };
+  assert.deepEqual(nationality({ ...bilingual, tz: "America/New_York" }), { cc: "CN", from: ["langs"] });
+  assert.deepEqual(checks(bilingual).lang, ["warn", "c_lang_warn", { cc: "CN" }]);
+  // ... and when the clock and DNS are in the US too, it is the emigrant note, still pointing to China
+  assert.deepEqual(checks({ ...bilingual, tz: "America/New_York", tzOff: -300, ipTzOff: -300, dnsCC: "US" }).lang, ["info", "c_lang_abroad", { cc: "CN" }]);
+  // English alone says little, so a US exit answered only in English is not a match to report
+  assert.equal(checks({ langs: ["en-US", "en"], ipcc: "US" }).lang[0], "info");
 });
 
 test("system and kind of device", () => {
