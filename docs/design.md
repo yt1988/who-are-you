@@ -817,3 +817,22 @@ which of them fired; `navigator.webdriver` still gives its own `c_bot_bad` befor
 Tests: `test/auto.test.mjs` runs `autoTraces()` against a mocked window, document and navigator for the #158 shape
 (Opera, zero frame, ten languages, hidden and visible), Opera without `window.chrome`, empty languages + no chrome,
 `HeadlessChrome`, driver globals and Electron. `npm test` (53) and `npm run smoke:quick` pass.
+
+## 2026-12-04 — the geo row does not print a region as the city (#161)
+
+#160: a visitor in Shenzhen, behind a proxy whose address is registered in Shanghai, saw 「中国 上海」 and read it as
+the site locating them. The same confusion came in as #57, #66 and #70; #126 had already renamed the row "IP location"
+and added the note under it. Two rows were involved. The geo row joined `place(c.city, c.region)`, so with no city the
+region sat exactly where the city goes. The mainland-China exit row printed myip.ipip.net's "中国 上海" with only the
+small "（按 IP 估）" suffix after it, and a phone has no hover.
+
+Now `geoLine()` in `src/app.js` prints the city only when the IP database gives one. With a region only, the value is
+the country plus `geo_nocity` —「（IP 库没给到城市）」/ " (the IP database gives no city)" — and the region is named in
+the note under it, `s_geo_note_region`:「IP 库只登记到上海，不是你此刻的所在地。」The mainland-China exit row keeps its
+third-party string, but gets the same visible note line as the geo row (`ex_cn` now carries `note: 1`, so the line is
+reserved in the HTML and nothing shifts). Two new keys, in all ten languages.
+
+Tests: `test/geo.test.mjs` runs `geoLine()` with a city (keeping the table's separator), a region alone (asserting the
+region is not in the value) and neither; `npm test` (56) and `npm run smoke:quick` pass. Rendered with the #160 shape
+(city "", region Shanghai, myip "中国 上海"): the geo row reads「中国（IP 库没给到城市）」with the region note, the exit
+row reads「209.9.1.2 · 中国 上海（按 IP 估）」with its note, and the portrait's city is「中国」.

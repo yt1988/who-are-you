@@ -47,6 +47,13 @@ import { exifOf } from "./exif.mjs";
   const place = (...parts) => parts.filter(Boolean).map(cityName).filter((p, i, a) => a.indexOf(p) === i);
   // (Taiwan: "中国台湾 / Taiwan, China" and China's flag, in every language; src/regions.mjs)
   const country = cc => { if (cc === "TW") return TW[LANG]; try { return REG ? REG.of(cc) : cc; } catch (e) { return cc; } };
+  // The geo row's value and the note under it (#57, #66, #70, #160, #161): the IP database's city when it gives one,
+  // with its region and country; when it gives only a region, the country alone with a word about the missing city,
+  // and the region named in the note. The region used to be printed where the city goes, and visitors elsewhere in
+  // the country, behind a proxy whose address is registered there, read it as their own location
+  const geoLine = c => c.city
+    ? { text: [...place(c.city, c.region), country(c.country)].join(citySep()) + t("ex_geo"), note: t("s_geo_note"), short: t("s_geo_note_short") }
+    : { text: country(c.country) + t("geo_nocity"), note: c.region ? t("s_geo_note_region", { r: cityName(c.region) }) : t("s_geo_note_short"), short: t("s_geo_note_short") };
   // a language's name, Taiwan's part named the same way ("中文（中国台湾）")
   const language = tag => {
     let s; try { s = LNG ? LNG.of(tag) : tag; } catch (e) { s = tag; }
@@ -285,9 +292,10 @@ import { exifOf } from "./exif.mjs";
     row("ip", flagged(null, j.ip + " · IPv" + j.v, ipqsOf(j.ip)));
     // (the place and the point are an IP database's guess for the address, said so on the row itself)
     await within(citiesP, 1500, null);
-    row("geo", c.country ? flagged(c.country, [...place(c.city, c.region), country(c.country)].join(citySep()) + t("ex_geo")) : esc(t("v_empty")), c.country ? { why: t("ex_geo_why") } : { na: true });
-    // (the label says the IP's place; this line says in words that it is not the visitor's own. 1ms-shell#126)
-    if (c.country) note("geo", t("s_geo_note"), t("s_geo_note_short"));
+    const g = c.country ? geoLine(c) : null;
+    row("geo", g ? flagged(c.country, g.text) : esc(t("v_empty")), g ? { why: t("ex_geo_why") } : { na: true });
+    // (the label says the IP's place; this line says in words that it is not the visitor's own. #126)
+    if (g) note("geo", g.note, g.short);
     if (c.latitude != null) txt("coords", [(+c.latitude).toFixed(2) + ", " + (+c.longitude).toFixed(2), c.postalCode].filter(Boolean).join(" · ") + t("ex_geo"), { why: t("ex_geo_why") }); else na("coords", "v_empty");
     if (c.asn) {
       const kind = netKind(c.asn, c.asOrganization);
@@ -1588,6 +1596,9 @@ import { exifOf } from "./exif.mjs";
       const cc = /^[A-Z]{2}$/.test(r.cc || "") && r.cc !== "XX" ? r.cc : null;
       const geo = id === "ex_cn" && r.note;
       row(id, flagged(cc, [r.ip, geo ? r.note + t("ex_geo") : r.note].filter(Boolean).join(" · "), ipqsOf(r.ip)), geo ? { why: t("ex_geo_why") } : undefined);
+      // (the third-party database's string is a place of the IP, not of the visitor: say so as the geo row does, since
+      // on a phone the row's suffix alone is easy to read past. #161)
+      if (geo) note(id, t("s_geo_note"), t("s_geo_note_short"));
     }));
     R.exDone = true;
   }

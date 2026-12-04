@@ -32,7 +32,7 @@ export default {
   progress: "{n} / {of} signals", done_n: "{n} signals read", from: "Based on: {list}",
 
   g_net: "What the server sees", g_hdr: "Sent with every request (headers)", g_loc: "Language and region", g_dev: "Device", g_brw: "Browser settings", g_fp: "Fingerprints",
-  s_ip: "IP address this site (Cloudflare) sees", s_geo: "IP location seen by this site (Cloudflare)", s_geo_note: "This is where the IP is registered, not where you are right now.", s_geo_note_short: "where the IP is registered, not where you are", s_coords: "Coordinates this site (Cloudflare) sees", s_isp: "Network (ASN)", s_tzip: "IP time zone this site (Cloudflare) sees", s_ptr: "Reverse DNS",
+  s_ip: "IP address this site (Cloudflare) sees", s_geo: "IP location seen by this site (Cloudflare)", geo_nocity: " (the IP database gives no city)", s_geo_note_region: "The IP database ties this address to {r}, not to where you are right now.", s_geo_note: "This is where the IP is registered, not where you are right now.", s_geo_note_short: "where the IP is registered, not where you are", s_coords: "Coordinates this site (Cloudflare) sees", s_isp: "Network (ASN)", s_tzip: "IP time zone this site (Cloudflare) sees", s_ptr: "Reverse DNS",
   s_edge: "Nearest data center", s_proto: "HTTP and TLS", s_tlsfp: "TLS fingerprint", s_clock: "Your clock", s_webrtc: "WebRTC addresses",
   s_h_ua: "User agent", s_h_lang: "Languages", s_h_chua: "Browser brands", s_h_plat: "Platform", s_h_enc: "Compression", s_h_dnt: "Do Not Track", s_via: "Proxy headers", s_h_ref: "Came from",
   s_langs: "Browser languages", s_locale: "Locale", s_tz: "System time zone", s_hour: "Clock format", s_week: "Week starts", s_fmt: "Number and date format",

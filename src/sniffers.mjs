@@ -30,7 +30,7 @@ export const GROUPS = [
   ]],
   // one address per kind of destination: a rule-based proxy picks the route by destination, so a split shows here
   ["exit", [
-    { id: "ex_cn", m: "myip.ipip.net", s: 1 },
+    { id: "ex_cn", m: "myip.ipip.net", s: 1, note: 1 },
     { id: "ex_intl", m: "api.ip.sb", s: 1 },
     { id: "ex_gpt", m: "chatgpt.com/cdn-cgi/trace", s: 1 },
     { id: "ex_claude", m: "claude.ai/cdn-cgi/trace", s: 1 },
