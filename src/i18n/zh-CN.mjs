@@ -44,7 +44,7 @@ export default {
 
   c_tz: "时区和 IP", c_lang: "语言和 IP", c_webrtc: "WebRTC 泄露", c_dc: "机房 IP", c_ua: "UA 和真实系统", c_fp: "指纹追踪", c_bot: "自动化痕迹",
   c_tz_ok: "都是 UTC{a}", c_tz_bad: "IP 在{ipc}（UTC{a}），系统时区却是 UTC{b}", c_tz_off: "IP 在{A}，你设备的时钟却设成了{B}", c_tz_near: "都在{ipc}，但 IP 在{A}，设备时钟设成了{B}", c_tz_self: "浏览器自己两处读到的时区对不上（Intl 是 UTC{a}，Date 是 UTC{b}）：有脚本改了一处，这时钟不能作数",
-  c_lang_info: "英语哪儿都有人用，看不出你在哪", c_lang_ok: "语言和{ipc}对得上", c_lang_warn: "语言指向{cc}，IP 却在{ipc}",
+  c_lang_info: "英语哪儿都有人用，看不出你在哪", c_lang_ok: "语言和{ipc}对得上", c_lang_also: "语言指向{cc}，但{ipc}也讲这种语言", c_lang_warn: "语言指向{cc}，IP 却在{ipc}",
   c_rtc_off: "WebRTC 已关闭，没什么可泄露的", c_rtc_ok: "和网页看到的地址一样", c_rtc_none: "没拿到公网地址",
   c_rtc_bad: "泄露了另一个地址：{ip}", c_rtc_warn: "还有另一个地址：{ip}（可能只是你的 IPv6）",
   c_dc_ok: "普通网络：{org}", c_dc_warn: "{org} 是机房，网站看得出来",

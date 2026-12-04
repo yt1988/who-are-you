@@ -853,3 +853,23 @@ also closes a false pass: a Chinese speaker on a US exit used to read "matches" 
 Tests: `test/infer.test.mjs` carries the #162 list (`en-US`, `en`, `zh-CN`, `ja`) with a US address: the portrait and
 the check both point to China, the check is `c_lang_warn`, and with a New York clock and US DNS it becomes
 `c_lang_abroad`. English alone on a US address stays `info`. `npm test` (56) and `npm run smoke:quick` pass.
+
+## 2026-12-05 — the report keeps the scene's count, and an ambiguous language says why (#164)
+
+A visitor's report said "1 处可能暴露你 · 等级 B". The 1 came from the page in the privacy scene; the B came from
+the report's fixed `COUNTED` (split and rtt, 84), so one run was counted two ways. The report's grade now uses the
+same `counted()` as the header, its one-tap candidates leave out the checks greyed out in the scene, `history()`
+records the scene's count, and the raw data records `scene`, so an archived report says which checks its number
+counted.
+
+The same report showed #163's remaining shape: `langs=[zh-CN,en]`, a Singapore address, and `tz=Etc/GMT-8`, a fixed
+offset name `tzCC` cannot map to a country. The portrait said China (the language's own country); the check said
+"matches Singapore", because Chinese is spoken there. The check now has a second ok sentence for that case,
+`c_lang_also` —「语言指向中国，但新加坡也讲这种语言」/ "Your language points to China, but it is also spoken in
+Singapore" — so the two rows explain each other instead of contradicting. All ten languages.
+
+Tests: `test/infer.test.mjs` expects `c_lang_also` (with `{cc}`) for Chinese on a Singapore address and keeps
+`c_lang_ok` when the language's own country is the IP's; `npm test` (56) and `npm run smoke:quick` pass. A mocked
+#164 page (privacy scene, Singapore address, `Etc/GMT-8`, `zh-CN` + `en`) shows the page and the report summary
+agreeing ("6 处可能暴露你 · 等级 F" in both), `raw.scene` = `priv`, candidates carrying only counted checks, and the
+language row reading `c_lang_also` beside a portrait that points to China.

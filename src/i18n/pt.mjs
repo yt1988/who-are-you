@@ -44,7 +44,7 @@ export default {
 
   c_tz: "Fuso horário x IP", c_lang: "Idioma x IP", c_webrtc: "Vazamento WebRTC", c_dc: "IP de data center", c_ua: "User agent x sistema", c_fp: "Impressão rastreável", c_bot: "Automação",
   c_tz_ok: "Os dois em UTC{a}", c_tz_bad: "IP em {ipc} está em UTC{a}, seu sistema em UTC{b}", c_tz_off: "O IP está em {A}, mas o relógio do aparelho está em {B}", c_tz_near: "Mesmo país ({ipc}), mas o IP está em {A} e o relógio do aparelho em {B}", c_tz_self: "As duas leituras do fuso feitas pelo próprio navegador não batem (UTC{a} no Intl, UTC{b} no Date): um script reescreveu uma delas, então o relógio não prova nada",
-  c_lang_info: "Inglês diz pouco sobre onde você está", c_lang_ok: "Seu idioma combina com {ipc}", c_lang_warn: "Seu idioma aponta para {cc}; o IP está em {ipc}",
+  c_lang_info: "Inglês diz pouco sobre onde você está", c_lang_ok: "Seu idioma combina com {ipc}", c_lang_also: "Seu idioma aponta para {cc}, mas também é falado no país do IP ({ipc})", c_lang_warn: "Seu idioma aponta para {cc}; o IP está em {ipc}",
   c_rtc_off: "WebRTC desligado: nada para vazar", c_rtc_ok: "O mesmo endereço que a página vê", c_rtc_none: "Nenhum endereço público voltou",
   c_rtc_bad: "Vaza outro endereço: {ip}", c_rtc_warn: "Aparece outro endereço também: {ip} (pode ser só IPv6)",
   c_dc_ok: "Uma rede comum: {org}", c_dc_warn: "{org} é um data center, e os sites percebem",

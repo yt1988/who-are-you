@@ -44,7 +44,7 @@ export default {
 
   c_tz: "Zeitzone und IP", c_lang: "Sprache und IP", c_webrtc: "WebRTC-Leck", c_dc: "Rechenzentrums-IP", c_ua: "User-Agent und System", c_fp: "Verfolgbarer Fingerabdruck", c_bot: "Automatisierung",
   c_tz_ok: "Beide UTC{a}", c_tz_bad: "IP ({ipc}) hat UTC{a}, dein System UTC{b}", c_tz_off: "Die IP liegt in {A}, die Uhr deines Geräts steht aber auf {B}", c_tz_near: "Gleiches Land ({ipc}), aber die IP liegt in {A} und die Uhr deines Geräts steht auf {B}", c_tz_self: "Die beiden eigenen Messungen der Zeitzone im Browser stimmen nicht überein (UTC{a} laut Intl, UTC{b} laut Date): Ein Skript hat eine davon umgeschrieben, die Uhr beweist also nichts",
-  c_lang_info: "Englisch verrät kaum, wo du bist", c_lang_ok: "Deine Sprache passt zum Land der IP: {ipc}", c_lang_warn: "Deine Sprache deutet auf {cc}, die IP liegt aber hier: {ipc}",
+  c_lang_info: "Englisch verrät kaum, wo du bist", c_lang_ok: "Deine Sprache passt zum Land der IP: {ipc}", c_lang_also: "Deine Sprache deutet auf {cc}, wird aber auch im Land der IP gesprochen: {ipc}", c_lang_warn: "Deine Sprache deutet auf {cc}, die IP liegt aber hier: {ipc}",
   c_rtc_off: "WebRTC ist aus: Hier kann nichts lecken", c_rtc_ok: "Dieselbe Adresse, die auch die Seite sieht", c_rtc_none: "Keine öffentliche Adresse erhalten",
   c_rtc_bad: "Verrät eine andere Adresse: {ip}", c_rtc_warn: "Noch eine Adresse: {ip} (vielleicht nur deine IPv6)",
   c_dc_ok: "Ein normales Netz: {org}", c_dc_warn: "{org} ist ein Rechenzentrum, das sehen Websites",

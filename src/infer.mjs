@@ -300,7 +300,11 @@ export function checks(x) {
   const tag = (x.langs || []).find(l => !/^en\b/i.test(l) && langCC(l));
   const lcc = tag ? langCC(tag) : null;
   if (!x.ipcc || !x.langs) out.lang = null;
-  else if (tag && (lcc === x.ipcc || spokenIn(tag).includes(x.ipcc))) out.lang = ["ok", "c_lang_ok", {}];
+  else if (tag && lcc === x.ipcc) out.lang = ["ok", "c_lang_ok", {}];
+  // (a language whose own country is elsewhere but that is widely spoken where the IP is: Chinese in Singapore, Spanish
+  // in Mexico. It says so rather than "matches", because the portrait points at the language's own country: with a
+  // clock the site can't map to a country (Etc/GMT-8), it said China while this row said Singapore (#164))
+  else if (tag && spokenIn(tag).includes(x.ipcc)) out.lang = ["ok", "c_lang_also", { cc: lcc }];
   else if (!tag) out.lang = ["info", "c_lang_info", {}];
   else out.lang = ["warn", "c_lang_warn", { cc: lcc }];
   // split routing: the exits seen by different kinds of destination (x.exits, set once they are all in)

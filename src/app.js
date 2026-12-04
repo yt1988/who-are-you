@@ -2245,7 +2245,9 @@ import { exifOf } from "./exif.mjs";
     window.msReport = () => {
       if (!R || !R.ck || $("#rerun").disabled) return null;
       const one = checkReport; checkReport = null;
-      const c = (R.srv && R.srv.cf) || {}, gr = grade(R.ck, COUNTED.filter(id => R.ck[id])), hi = R.hi || {};
+      // (the grade the page shows, in the scene the visitor is in: the same report said "1 处" from the page and a grade
+      // counted over every check, two readings of one run (#164))
+      const c = (R.srv && R.srv.cf) || {}, gr = grade(R.ck, CHECKS.filter(id => R.ck[id] && counted(id))), hi = R.hi || {};
       // the screen as it is now, in physical pixels with the CSS size and ratio (the most reported reading)
       const sc = screen.width ? physicalScreen(screen.width, screen.height, devicePixelRatio || 1, { w: innerWidth, h: innerHeight }).join("×") + " (" + screen.width + "×" + screen.height + " @" + (devicePixelRatio || 1) + "x)" : R.screen;
       const summary = [$("#vHead").textContent, t("grade_v", { g: gr.grade }), R.osTxt, R.browser, sc, R.gpuSoft ? R.gpuRaw : R.gpu].filter(Boolean).join(" · ").slice(0, 300);
@@ -2253,13 +2255,14 @@ import { exifOf } from "./exif.mjs";
         gpu: R.gpuRaw || null, screen: [screen.width, screen.height, devicePixelRatio], hints: { platform: hi.platform, platformVersion: hi.platformVersion, model: hi.model, mobile: hi.mobile },
         engine: R.engine || null, lies: R.lies && R.lies.list.length ? R.lies.list.slice(0, 12) : undefined, kbd: R.kbd || null, sysFonts: R.sysFonts || [], voices: [...new Set((R.voices || []).map(v => v.split(/[-_]/)[0]))],
         tz: R.tz, langs: R.langs, rtt: [R.rttB == null ? null : Math.round(R.rttB), c.clientTcpRtt || null], http: c.httpProtocol || null,
-        auto: R.autoWhy || null } };
+        auto: R.autoWhy || null, scene } };
       // what a visitor most often says is wrong, as "label: value" to pick from when they write nothing else: the graphics
       // card, the time zone check, the screen, the language check, the system, the system languages, the browser, then
       // any other check that gave them away (the reports so far, most frequent first). Only for a page-level report:
       // one opened from a check's own row is about that check, and a page-wide candidate contradicts it
       const sep = /^(zh|ja)/.test(LANG) ? "：" : ": ", flagged = id => R.ck[id] && (R.ck[id][0] === "bad" || R.ck[id][0] === "warn");
-      const reading = (id, v) => v ? [t("s_" + id), v] : null, check = id => flagged(id) ? [t("c_" + id), CK[id].querySelector(".ck-v").textContent] : null;
+      // (the candidates follow the scene too: a check greyed out and left out of the count is not one to say was wrong)
+      const reading = (id, v) => v ? [t("s_" + id), v] : null, check = id => counted(id) && flagged(id) ? [t("c_" + id), CK[id].querySelector(".ck-v").textContent] : null;
       const picks = one ? undefined : [reading("gpu", R.gpuSoft ? R.gpuRaw : R.gpu || R.gpuRaw), check("tz"), reading("screen", sc), check("lang"), reading("os", R.osTxt), check("syslang"),
         reading("browser", R.browser), ...CHECKS.filter(id => !["tz", "lang", "syslang"].includes(id)).map(check)]
         .filter(Boolean).slice(0, 8).map(([k, v]) => (k + sep + v).slice(0, 60));
@@ -2272,7 +2275,8 @@ import { exifOf } from "./exif.mjs";
   function history() {
     let h = [];
     try { h = JSON.parse(store.get(K.hist) || "[]"); } catch (e) {}
-    const n = COUNTED.filter(id => R.ck[id] && (R.ck[id][0] === "bad" || R.ck[id][0] === "warn")).length;
+    // (the count the page showed in this scene: a privacy run's 1 is not an "all checks" 3)
+    const n = CHECKS.filter(id => counted(id) && R.ck[id] && (R.ck[id][0] === "bad" || R.ck[id][0] === "warn")).length;
     h = [...(Array.isArray(h) ? h : []), { at: Date.now(), n }].slice(-10);
     store.set(K.hist, JSON.stringify(h));
     const el = $("#vHist");

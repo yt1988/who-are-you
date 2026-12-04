@@ -44,7 +44,7 @@ export default {
 
   c_tz: "Fuseau et IP", c_lang: "Langue et IP", c_webrtc: "Fuite WebRTC", c_dc: "IP de datacenter", c_ua: "User agent et système", c_fp: "Empreinte traçable", c_bot: "Automatisation",
   c_tz_ok: "Tous deux en UTC{a}", c_tz_bad: "L’IP ({ipc}) est en UTC{a}, votre système en UTC{b}", c_tz_off: "L’IP est sur {A}, mais l’horloge de votre appareil est réglée sur {B}", c_tz_near: "Même pays ({ipc}), mais l’IP est sur {A} et l’horloge de votre appareil sur {B}", c_tz_self: "Les deux lectures du fuseau par le navigateur lui-même ne concordent pas (UTC{a} via Intl, UTC{b} via Date) : un script en a réécrit une, donc l'horloge ne prouve rien",
-  c_lang_info: "L’anglais ne dit presque rien de l’endroit où vous êtes", c_lang_ok: "Votre langue correspond au pays de l’IP : {ipc}", c_lang_warn: "Votre langue renvoie à {cc}, alors que l’IP est ici : {ipc}",
+  c_lang_info: "L’anglais ne dit presque rien de l’endroit où vous êtes", c_lang_ok: "Votre langue correspond au pays de l’IP : {ipc}", c_lang_also: "Votre langue renvoie à {cc}, mais elle est aussi parlée dans le pays de l’IP ({ipc})", c_lang_warn: "Votre langue renvoie à {cc}, alors que l’IP est ici : {ipc}",
   c_rtc_off: "WebRTC est désactivé : rien ne peut fuir", c_rtc_ok: "Même adresse que celle vue par la page", c_rtc_none: "Aucune adresse publique obtenue",
   c_rtc_bad: "Une autre adresse fuit : {ip}", c_rtc_warn: "Une autre adresse aussi : {ip} (peut-être simplement votre IPv6)",
   c_dc_ok: "Un réseau ordinaire : {org}", c_dc_warn: "{org} est un datacenter : les sites le voient",

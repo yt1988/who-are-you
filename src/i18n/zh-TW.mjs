@@ -44,7 +44,7 @@ export default {
 
   c_tz: "時區與 IP", c_lang: "語言與 IP", c_webrtc: "WebRTC 外洩", c_dc: "機房 IP", c_ua: "UA 與真實系統", c_fp: "指紋追蹤", c_bot: "自動化痕跡",
   c_tz_ok: "都是 UTC{a}", c_tz_bad: "IP 在{ipc}（UTC{a}），系統時區卻是 UTC{b}", c_tz_off: "IP 在{A}，你裝置的時鐘卻設成{B}", c_tz_near: "都在{ipc}，但 IP 在{A}，裝置時鐘設成{B}", c_tz_self: "瀏覽器自己兩處讀到的時區對不上（Intl 是 UTC{a}，Date 是 UTC{b}）：有腳本改了一處，這時鐘不能算數",
-  c_lang_info: "英文到處都有人用，看不出你在哪裡", c_lang_ok: "語言和{ipc}對得上", c_lang_warn: "語言指向{cc}，IP 卻在{ipc}",
+  c_lang_info: "英文到處都有人用，看不出你在哪裡", c_lang_ok: "語言和{ipc}對得上", c_lang_also: "語言指向{cc}，但{ipc}也講這種語言", c_lang_warn: "語言指向{cc}，IP 卻在{ipc}",
   c_rtc_off: "WebRTC 已關閉，沒有東西會外洩", c_rtc_ok: "和網頁看到的位址一樣", c_rtc_none: "沒拿到公開位址",
   c_rtc_bad: "外洩了另一個位址：{ip}", c_rtc_warn: "還有另一個位址：{ip}（可能只是你的 IPv6）",
   c_dc_ok: "一般網路：{org}", c_dc_warn: "{org} 是機房，網站看得出來",

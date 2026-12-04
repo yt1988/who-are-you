@@ -57,6 +57,11 @@ test("nationality: the language first, plain English defers to the time zone", (
   assert.deepEqual(checks({ ...bilingual, tz: "America/New_York", tzOff: -300, ipTzOff: -300, dnsCC: "US" }).lang, ["info", "c_lang_abroad", { cc: "CN" }]);
   // English alone says little, so a US exit answered only in English is not a match to report
   assert.equal(checks({ langs: ["en-US", "en"], ipcc: "US" }).lang[0], "info");
+  // #164: Chinese first, a Singapore exit, and a clock the site can't place (Etc/GMT-8). The portrait points to China;
+  // the check now says the language is also spoken in Singapore, instead of "matches", so the two no longer differ
+  assert.deepEqual(checks({ langs: ["zh-CN", "en"], ipcc: "SG" }).lang, ["ok", "c_lang_also", { cc: "CN" }]);
+  assert.equal(checks({ langs: ["zh-CN"], ipcc: "CN" }).lang[1], "c_lang_ok");
+  assert.equal(checks({ langs: ["es-ES"], ipcc: "MX" }).lang[1], "c_lang_also");
 });
 
 test("system and kind of device", () => {

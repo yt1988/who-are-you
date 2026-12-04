@@ -44,7 +44,7 @@ export default {
 
   c_tz: "시간대와 IP", c_lang: "언어와 IP", c_webrtc: "WebRTC 유출", c_dc: "데이터센터 IP", c_ua: "UA와 실제 시스템", c_fp: "추적 가능한 지문", c_bot: "자동화 흔적",
   c_tz_ok: "둘 다 UTC{a}", c_tz_bad: "IP 위치 {ipc}: UTC{a}, 시스템: UTC{b}", c_tz_off: "IP는 {A} 시간대인데, 기기 시계는 {B}에 맞춰져 있어요", c_tz_near: "같은 나라({ipc})지만 IP는 {A}, 기기 시계는 {B}에 맞춰져 있어요", c_tz_self: "브라우저가 스스로 읽은 시간대가 서로 달라요(Intl은 UTC{a}, Date는 UTC{b}): 한쪽을 스크립트가 바꿨으니 시계는 믿을 수 없어요",
-  c_lang_info: "영어만으로는 위치를 알 수 없어요", c_lang_ok: "언어가 IP 위치({ipc})와 맞아요", c_lang_warn: "언어는 {cc}, IP는 {ipc}: 서로 달라요",
+  c_lang_info: "영어만으로는 위치를 알 수 없어요", c_lang_ok: "언어가 IP 위치({ipc})와 맞아요", c_lang_also: "언어는 {cc}를 가리키지만 {ipc}에서도 쓰여요", c_lang_warn: "언어는 {cc}, IP는 {ipc}: 서로 달라요",
   c_rtc_off: "WebRTC가 꺼져 있어 샐 주소가 없어요", c_rtc_ok: "페이지가 보는 주소와 같아요", c_rtc_none: "공인 주소가 돌아오지 않았어요",
   c_rtc_bad: "다른 주소가 새고 있어요: {ip}", c_rtc_warn: "다른 주소도 보여요: {ip}(IPv6일 수도 있어요)",
   c_dc_ok: "일반 네트워크: {org}", c_dc_warn: "{org}: 데이터센터 IP라서 사이트가 알아챌 수 있어요",

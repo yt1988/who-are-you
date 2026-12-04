@@ -44,7 +44,7 @@ export default {
 
   c_tz: "タイムゾーンと IP", c_lang: "言語と IP", c_webrtc: "WebRTC 漏れ", c_dc: "データセンターの IP", c_ua: "UA と実際のシステム", c_fp: "追跡できるフィンガープリント", c_bot: "自動操作の痕跡",
   c_tz_ok: "どちらも UTC{a}", c_tz_bad: "IP は{ipc}（UTC{a}）、システムは UTC{b}", c_tz_off: "IP は{A}なのに、端末の時計は{B}", c_tz_near: "同じ{ipc}でも、IP は{A}、端末の時計は{B}", c_tz_self: "ブラウザ自身が読むタイムゾーンが一致しません（Intl は UTC{a}、Date は UTC{b}）：どちらかをスクリプトが書き換えているので、時計は当てになりません",
-  c_lang_info: "英語は世界中で使われるので、居場所の手がかりにならない", c_lang_ok: "言語は{ipc}と一致", c_lang_warn: "言語は{cc}向けなのに、IP は{ipc}",
+  c_lang_info: "英語は世界中で使われるので、居場所の手がかりにならない", c_lang_ok: "言語は{ipc}と一致", c_lang_also: "言語は{cc}を指しますが、{ipc}でも話されています", c_lang_warn: "言語は{cc}向けなのに、IP は{ipc}",
   c_rtc_off: "WebRTC はオフ：漏れようがない", c_rtc_ok: "ページから見えるアドレスと同じ", c_rtc_none: "公開アドレスは返ってこなかった",
   c_rtc_bad: "別のアドレスが漏れている：{ip}", c_rtc_warn: "別のアドレスも見える：{ip}（IPv6 なだけかも）",
   c_dc_ok: "一般の回線：{org}", c_dc_warn: "{org} はデータセンターの回線です。サイト側から見抜かれます",

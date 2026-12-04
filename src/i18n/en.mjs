@@ -45,7 +45,7 @@ export default {
 
   c_tz: "Time zone vs IP", c_lang: "Language vs IP", c_webrtc: "WebRTC leak", c_dc: "Data center IP", c_ua: "User agent vs system", c_fp: "Trackable fingerprint", c_bot: "Automation",
   c_tz_ok: "Both on UTC{a}", c_tz_bad: "The IP is in {ipc} (UTC{a}), your system is on UTC{b}", c_tz_off: "The IP is on {A}, but your device's clock is set to {B}", c_tz_near: "Same country ({ipc}), but the IP is on {A} and your device's clock is set to {B}", c_tz_self: "The browser's own readings of the zone disagree (UTC{a} from Intl, UTC{b} from Date): a script rewrote one of them, so the clock proves nothing",
-  c_lang_info: "English is used everywhere, so it says little about where you are", c_lang_ok: "Your language matches {ipc}", c_lang_warn: "Your language points to {cc}, but the IP is in {ipc}",
+  c_lang_info: "English is used everywhere, so it says little about where you are", c_lang_ok: "Your language matches {ipc}", c_lang_also: "Your language points to {cc}, but it is also spoken in {ipc}", c_lang_warn: "Your language points to {cc}, but the IP is in {ipc}",
   c_rtc_off: "WebRTC is off, so nothing can leak", c_rtc_ok: "Same address the page sees", c_rtc_none: "No public address came back",
   c_rtc_bad: "Leaks another address: {ip}", c_rtc_warn: "Shows another address too: {ip} (may just be your IPv6)",
   c_dc_ok: "An ordinary network: {org}", c_dc_warn: "{org} is a data center network, and sites can tell",
