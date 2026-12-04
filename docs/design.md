@@ -873,3 +873,19 @@ Tests: `test/infer.test.mjs` expects `c_lang_also` (with `{cc}`) for Chinese on 
 #164 page (privacy scene, Singapore address, `Etc/GMT-8`, `zh-CN` + `en`) shows the page and the report summary
 agreeing ("6 处可能暴露你 · 等级 F" in both), `raw.scene` = `priv`, candidates carrying only counted checks, and the
 language row reading `c_lang_also` beside a portrait that points to China.
+
+## 2026-12-05 — the time zone check explains what it compares (#166)
+
+#165 was the third visitor (#68, #119 before it) to read the time zone check as a wrong verdict: they were in
+Thailand, the IP's zone was +07:00, they had set the phone to Asia/Shanghai themselves, and the tip said a site
+"reads that as a proxy or a VPN". The reading was right; the sentence assigned a motive. (`Etc/GMT-8` and other fixed
+offsets are separate: they are also why #164's language row needed a second sentence.)
+
+`tn_ck_tz` now says what the check compares — the device's system zone and the zone of the address the site sees —
+that a zone set by hand lights it too, and that it is a signal sites read, not proof of a proxy or VPN; the advice
+now says "set the zone back to where the device really is". `c_tz_off` gains a parenthetical for people who only read
+the row: 「自己改的时区也一样」/ "a time zone you set yourself looks the same". All ten languages; no reading changed.
+
+Tests: `npm test` (56) and `npm run smoke:quick` pass. Rendered with the #165 shape (Thailand address, clock on
+Asia/Shanghai): the row reads「IP 在中南半岛时间 UTC+07:00，你设备的时钟却设成了中国标准时间 UTC+08:00（自己改的时区也一样）」,
+and the next-steps body carries the new explanation.

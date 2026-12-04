@@ -13,7 +13,7 @@ export default {
   // after the portrait, the next steps (1ms-shell#148; only zh-CN and en show them for now)
   tn_h: "How to be less distinctive", tn_more: "See how this is read",
   tn_l_fix: "Fix", tn_l_rare: "Rare", tn_l_common: "Common",
-  tn_ck_tz: "Your clock is set to a zone that doesn't match the address this site sees, and a site reads that as a proxy or a VPN. Set the system time zone to where the address really is, or connect through a network in that country.",
+  tn_ck_tz: "This compares the system time zone of your device with the time zone of the address this site sees: if they differ, it lights up. A time zone you set yourself lights it too. It is a signal sites read, not proof that you use a proxy or a VPN. To turn it off, set the system time zone back to where the device really is, or connect through a network in the IP's country.",
   tn_ck_dns: "The DNS resolver answering for you is in another country, so lookups give you away even when the page itself doesn't. Turn on the VPN's DNS or encrypted DNS (DNS over HTTPS) so lookups leave the same way your traffic does.",
   tn_ck_lang: "Your browser language points to a different country than your address. Make the browser language, system language and locale match where the address is: that pairing is one of the first things a site checks.",
   tn_ck_webrtc: "WebRTC is handing out another address beside the one the page sees. Turn it off, or use a browser or extension that keeps it inside the VPN.",
@@ -44,7 +44,7 @@ export default {
   s_canvas: "Canvas", s_webgl: "WebGL", s_audio: "Audio", s_fontfp: "Font list", s_fpid: "Combined fingerprint", s_rand: "Fingerprint protection",
 
   c_tz: "Time zone vs IP", c_lang: "Language vs IP", c_webrtc: "WebRTC leak", c_dc: "Data center IP", c_ua: "User agent vs system", c_fp: "Trackable fingerprint", c_bot: "Automation",
-  c_tz_ok: "Both on UTC{a}", c_tz_bad: "The IP is in {ipc} (UTC{a}), your system is on UTC{b}", c_tz_off: "The IP is on {A}, but your device's clock is set to {B}", c_tz_near: "Same country ({ipc}), but the IP is on {A} and your device's clock is set to {B}", c_tz_self: "The browser's own readings of the zone disagree (UTC{a} from Intl, UTC{b} from Date): a script rewrote one of them, so the clock proves nothing",
+  c_tz_ok: "Both on UTC{a}", c_tz_bad: "The IP is in {ipc} (UTC{a}), your system is on UTC{b}", c_tz_off: "The IP is on {A}, but your device's clock is set to {B} (a time zone you set yourself looks the same)", c_tz_near: "Same country ({ipc}), but the IP is on {A} and your device's clock is set to {B}", c_tz_self: "The browser's own readings of the zone disagree (UTC{a} from Intl, UTC{b} from Date): a script rewrote one of them, so the clock proves nothing",
   c_lang_info: "English is used everywhere, so it says little about where you are", c_lang_ok: "Your language matches {ipc}", c_lang_also: "Your language points to {cc}, but it is also spoken in {ipc}", c_lang_warn: "Your language points to {cc}, but the IP is in {ipc}",
   c_rtc_off: "WebRTC is off, so nothing can leak", c_rtc_ok: "Same address the page sees", c_rtc_none: "No public address came back",
   c_rtc_bad: "Leaks another address: {ip}", c_rtc_warn: "Shows another address too: {ip} (may just be your IPv6)",

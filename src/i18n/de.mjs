@@ -12,7 +12,7 @@ export default {
   // nach dem Porträt, die nächsten Schritte (#148; vorerst nur auf Chinesisch und Englisch)
   tn_h: "So wirst du weniger unterscheidbar", tn_more: "So wird der Wert gelesen",
   tn_l_fix: "Änderbar", tn_l_rare: "Selten", tn_l_common: "Häufig",
-  tn_ck_tz: "Deine Uhr steht auf einer Zeitzone, die nicht zu der Adresse passt, die diese Seite sieht, und eine Website liest das als Proxy oder VPN. Stelle die Systemzeitzone auf den Ort der Adresse oder verbinde dich über ein Netz in diesem Land.",
+  tn_ck_tz: "Hier wird die Systemzeitzone deines Geräts mit der Zeitzone der Adresse verglichen, die diese Seite sieht; weichen sie voneinander ab, leuchtet der Punkt. Auch eine selbst geänderte Zeitzone löst ihn aus: Es ist ein Signal, das Websites lesen, kein Beweis für einen Proxy oder ein VPN. Damit er ausgeht, stelle die Systemzeitzone auf den Ort des Geräts zurück oder verbinde dich über ein Netz im Land der IP.",
   tn_ck_dns: "Der DNS-Resolver, der für dich antwortet, steht in einem anderen Land: Abfragen verraten dich, auch wenn die Seite selbst es nicht tut. Schalte das DNS des VPN oder verschlüsseltes DNS (DNS over HTTPS) ein, damit Abfragen denselben Weg nehmen wie dein Verkehr.",
   tn_ck_lang: "Deine Browsersprache zeigt auf ein anderes Land als deine Adresse. Bringe Browsersprache, Systemsprache und Gebietsschema mit der Adresse in Einklang: Das ist eines der Ersten, was eine Website abgleicht.",
   tn_ck_webrtc: "WebRTC gibt neben der Adresse, die die Seite sieht, noch eine andere heraus. Schalte es ab oder nutze einen Browser bzw. eine Erweiterung, die es im VPN hält.",
@@ -43,7 +43,7 @@ export default {
   s_canvas: "Canvas", s_webgl: "WebGL", s_audio: "Audio", s_fontfp: "Schriftenliste", s_fpid: "Gesamtfingerabdruck", s_rand: "Fingerabdruckschutz",
 
   c_tz: "Zeitzone und IP", c_lang: "Sprache und IP", c_webrtc: "WebRTC-Leck", c_dc: "Rechenzentrums-IP", c_ua: "User-Agent und System", c_fp: "Verfolgbarer Fingerabdruck", c_bot: "Automatisierung",
-  c_tz_ok: "Beide UTC{a}", c_tz_bad: "IP ({ipc}) hat UTC{a}, dein System UTC{b}", c_tz_off: "Die IP liegt in {A}, die Uhr deines Geräts steht aber auf {B}", c_tz_near: "Gleiches Land ({ipc}), aber die IP liegt in {A} und die Uhr deines Geräts steht auf {B}", c_tz_self: "Die beiden eigenen Messungen der Zeitzone im Browser stimmen nicht überein (UTC{a} laut Intl, UTC{b} laut Date): Ein Skript hat eine davon umgeschrieben, die Uhr beweist also nichts",
+  c_tz_ok: "Beide UTC{a}", c_tz_bad: "IP ({ipc}) hat UTC{a}, dein System UTC{b}", c_tz_off: "Die IP liegt in {A}, die Uhr deines Geräts steht aber auf {B} (auch eine selbst geänderte Zeitzone sieht so aus)", c_tz_near: "Gleiches Land ({ipc}), aber die IP liegt in {A} und die Uhr deines Geräts steht auf {B}", c_tz_self: "Die beiden eigenen Messungen der Zeitzone im Browser stimmen nicht überein (UTC{a} laut Intl, UTC{b} laut Date): Ein Skript hat eine davon umgeschrieben, die Uhr beweist also nichts",
   c_lang_info: "Englisch verrät kaum, wo du bist", c_lang_ok: "Deine Sprache passt zum Land der IP: {ipc}", c_lang_also: "Deine Sprache deutet auf {cc}, wird aber auch im Land der IP gesprochen: {ipc}", c_lang_warn: "Deine Sprache deutet auf {cc}, die IP liegt aber hier: {ipc}",
   c_rtc_off: "WebRTC ist aus: Hier kann nichts lecken", c_rtc_ok: "Dieselbe Adresse, die auch die Seite sieht", c_rtc_none: "Keine öffentliche Adresse erhalten",
   c_rtc_bad: "Verrät eine andere Adresse: {ip}", c_rtc_warn: "Noch eine Adresse: {ip} (vielleicht nur deine IPv6)",

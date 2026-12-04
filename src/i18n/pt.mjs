@@ -12,7 +12,7 @@ export default {
   // depois do retrato, os próximos passos (#148; por enquanto só em chinês e inglês)
   tn_h: "Como ficar menos distinto", tn_more: "Ver como isso é lido",
   tn_l_fix: "Dá para mudar", tn_l_rare: "Raro", tn_l_common: "Comum",
-  tn_ck_tz: "Seu relógio está num fuso que não bate com o endereço que este site vê, e um site lê isso como proxy ou VPN. Ajuste o fuso do sistema para onde o endereço está, ou conecte-se por uma rede desse país.",
+  tn_ck_tz: "Aqui o fuso do sistema do aparelho é comparado com o fuso do endereço que este site vê: se não batem, acende. Trocar o fuso à mão também acende: é um sinal que os sites leem, não prova de que você usa proxy ou VPN. Para apagar, volte o fuso do sistema para onde o aparelho está ou conecte-se por uma rede do país do IP.",
   tn_ck_dns: "O resolvedor DNS que responde por você está em outro país, então as consultas entregam você mesmo quando a página não entrega. Ative o DNS da VPN ou DNS criptografado (DNS over HTTPS) para as consultas saírem pelo mesmo caminho do tráfego.",
   tn_ck_lang: "O idioma do navegador aponta para um país diferente do seu endereço. Faça o idioma do navegador, o do sistema e o locale coincidirem com o endereço: é uma das primeiras coisas que um site compara.",
   tn_ck_webrtc: "O WebRTC está entregando outro endereço além do que a página vê. Desligue-o, ou use um navegador ou extensão que o mantenha dentro da VPN.",
@@ -43,7 +43,7 @@ export default {
   s_canvas: "Canvas", s_webgl: "WebGL", s_audio: "Áudio", s_fontfp: "Lista de fontes", s_fpid: "Impressão combinada", s_rand: "Proteção da impressão",
 
   c_tz: "Fuso horário x IP", c_lang: "Idioma x IP", c_webrtc: "Vazamento WebRTC", c_dc: "IP de data center", c_ua: "User agent x sistema", c_fp: "Impressão rastreável", c_bot: "Automação",
-  c_tz_ok: "Os dois em UTC{a}", c_tz_bad: "IP em {ipc} está em UTC{a}, seu sistema em UTC{b}", c_tz_off: "O IP está em {A}, mas o relógio do aparelho está em {B}", c_tz_near: "Mesmo país ({ipc}), mas o IP está em {A} e o relógio do aparelho em {B}", c_tz_self: "As duas leituras do fuso feitas pelo próprio navegador não batem (UTC{a} no Intl, UTC{b} no Date): um script reescreveu uma delas, então o relógio não prova nada",
+  c_tz_ok: "Os dois em UTC{a}", c_tz_bad: "IP em {ipc} está em UTC{a}, seu sistema em UTC{b}", c_tz_off: "O IP está em {A}, mas o relógio do aparelho está em {B} (um fuso trocado à mão também aparece assim)", c_tz_near: "Mesmo país ({ipc}), mas o IP está em {A} e o relógio do aparelho em {B}", c_tz_self: "As duas leituras do fuso feitas pelo próprio navegador não batem (UTC{a} no Intl, UTC{b} no Date): um script reescreveu uma delas, então o relógio não prova nada",
   c_lang_info: "Inglês diz pouco sobre onde você está", c_lang_ok: "Seu idioma combina com {ipc}", c_lang_also: "Seu idioma aponta para {cc}, mas também é falado no país do IP ({ipc})", c_lang_warn: "Seu idioma aponta para {cc}; o IP está em {ipc}",
   c_rtc_off: "WebRTC desligado: nada para vazar", c_rtc_ok: "O mesmo endereço que a página vê", c_rtc_none: "Nenhum endereço público voltou",
   c_rtc_bad: "Vaza outro endereço: {ip}", c_rtc_warn: "Aparece outro endereço também: {ip} (pode ser só IPv6)",

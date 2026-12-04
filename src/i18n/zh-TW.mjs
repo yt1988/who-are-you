@@ -12,7 +12,7 @@ export default {
   // 畫像之後：下一步（#148，目前只有中文和英文顯示）
   tn_h: "怎麼讓自己沒那麼獨特", tn_more: "看它是怎麼讀出來的",
   tn_l_fix: "可以改", tn_l_rare: "少見", tn_l_common: "常見",
-  tn_ck_tz: "你的系統時區和本站看到的 IP 不在同一個地方，網站會據此判斷你在用代理或 VPN。把系統時區改成 IP 所在地，或從那個國家的網路連過來。",
+  tn_ck_tz: "這一項比較的是裝置的系統時區與本站看到的 IP 所在時區，兩者不一致就會亮。自己把時區改到別處也會亮：這只是網站會讀到的一個訊號，不等於你在用代理或 VPN。想讓它不再亮，可以把系統時區改回裝置實際所在，或從 IP 所在國家的網路連過來。",
   tn_ck_dns: "替你做解析的 DNS 在另一個國家：即使網頁本身不露餡，查詢也會暴露你。打開 VPN 自帶的 DNS 或加密 DNS（DNS over HTTPS），讓查詢和流量從同一個地方出去。",
   tn_ck_lang: "瀏覽器語言指向的國家和 IP 不一致。把瀏覽器語言、系統語言和地區設定改成 IP 所在地；這是網站最先對照的幾項之一。",
   tn_ck_webrtc: "WebRTC 又交出了本站沒看到的另一個位址。關掉它，或用能把它關在 VPN 裡的瀏覽器或擴充功能。",
@@ -43,7 +43,7 @@ export default {
   s_canvas: "Canvas", s_webgl: "WebGL", s_audio: "音訊", s_fontfp: "字型清單", s_fpid: "綜合指紋", s_rand: "防指紋",
 
   c_tz: "時區與 IP", c_lang: "語言與 IP", c_webrtc: "WebRTC 外洩", c_dc: "機房 IP", c_ua: "UA 與真實系統", c_fp: "指紋追蹤", c_bot: "自動化痕跡",
-  c_tz_ok: "都是 UTC{a}", c_tz_bad: "IP 在{ipc}（UTC{a}），系統時區卻是 UTC{b}", c_tz_off: "IP 在{A}，你裝置的時鐘卻設成{B}", c_tz_near: "都在{ipc}，但 IP 在{A}，裝置時鐘設成{B}", c_tz_self: "瀏覽器自己兩處讀到的時區對不上（Intl 是 UTC{a}，Date 是 UTC{b}）：有腳本改了一處，這時鐘不能算數",
+  c_tz_ok: "都是 UTC{a}", c_tz_bad: "IP 在{ipc}（UTC{a}），系統時區卻是 UTC{b}", c_tz_off: "IP 在{A}，你裝置的時鐘卻設成{B}（自己改的時區也一樣）", c_tz_near: "都在{ipc}，但 IP 在{A}，裝置時鐘設成{B}", c_tz_self: "瀏覽器自己兩處讀到的時區對不上（Intl 是 UTC{a}，Date 是 UTC{b}）：有腳本改了一處，這時鐘不能算數",
   c_lang_info: "英文到處都有人用，看不出你在哪裡", c_lang_ok: "語言和{ipc}對得上", c_lang_also: "語言指向{cc}，但{ipc}也講這種語言", c_lang_warn: "語言指向{cc}，IP 卻在{ipc}",
   c_rtc_off: "WebRTC 已關閉，沒有東西會外洩", c_rtc_ok: "和網頁看到的位址一樣", c_rtc_none: "沒拿到公開位址",
   c_rtc_bad: "外洩了另一個位址：{ip}", c_rtc_warn: "還有另一個位址：{ip}（可能只是你的 IPv6）",

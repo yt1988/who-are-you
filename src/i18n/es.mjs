@@ -12,7 +12,7 @@ export default {
   // tras el retrato, los siguientes pasos (#148; por ahora solo en chino e inglés)
   tn_h: "Cómo pasar más desapercibido", tn_more: "Ver cómo se lee",
   tn_l_fix: "Se puede cambiar", tn_l_rare: "Raro", tn_l_common: "Común",
-  tn_ck_tz: "Tu reloj está en una zona que no coincide con la dirección que ve este sitio, y un sitio lo lee como proxy o VPN. Pon la zona horaria del sistema donde está la dirección, o conéctate desde una red de ese país.",
+  tn_ck_tz: "Aquí se compara la zona horaria del sistema de tu dispositivo con la de la dirección que ve este sitio: si no coinciden, se enciende. Cambiar la zona tú mismo también la enciende: es una señal que leen los sitios, no una prueba de que uses un proxy o una VPN. Para apagarla, vuelve a poner la zona del sistema donde está el dispositivo o conéctate desde una red del país de la IP.",
   tn_ck_dns: "El resolutor DNS que responde por ti está en otro país, así que las consultas te delatan aunque la página no lo haga. Activa el DNS de la VPN o el DNS cifrado (DNS sobre HTTPS) para que las consultas salgan por donde sale tu tráfico.",
   tn_ck_lang: "El idioma del navegador apunta a un país distinto del de tu dirección. Haz que el idioma del navegador, el del sistema y la configuración regional coincidan con la dirección: es una de las primeras cosas que comprueba un sitio.",
   tn_ck_webrtc: "WebRTC está entregando otra dirección además de la que ve la página. Desactívalo o usa un navegador o extensión que lo mantenga dentro de la VPN.",
@@ -43,7 +43,7 @@ export default {
   s_canvas: "Canvas", s_webgl: "WebGL", s_audio: "Audio", s_fontfp: "Lista de fuentes", s_fpid: "Huella combinada", s_rand: "Protección de huella",
 
   c_tz: "Zona horaria e IP", c_lang: "Idioma e IP", c_webrtc: "Fuga de WebRTC", c_dc: "IP de centro de datos", c_ua: "User agent y sistema", c_fp: "Huella rastreable", c_bot: "Automatización",
-  c_tz_ok: "Ambos en UTC{a}", c_tz_bad: "La IP está en {ipc} (UTC{a}), tu sistema en UTC{b}", c_tz_off: "La IP está en {A}, pero el reloj de tu dispositivo está en {B}", c_tz_near: "Mismo país ({ipc}), pero la IP está en {A} y el reloj de tu dispositivo en {B}", c_tz_self: "Las dos lecturas de la zona que hace el propio navegador no coinciden (UTC{a} en Intl, UTC{b} en Date): un script reescribió una de ellas, así que el reloj no prueba nada",
+  c_tz_ok: "Ambos en UTC{a}", c_tz_bad: "La IP está en {ipc} (UTC{a}), tu sistema en UTC{b}", c_tz_off: "La IP está en {A}, pero el reloj de tu dispositivo está en {B} (cambiar la zona tú mismo también se ve así)", c_tz_near: "Mismo país ({ipc}), pero la IP está en {A} y el reloj de tu dispositivo en {B}", c_tz_self: "Las dos lecturas de la zona que hace el propio navegador no coinciden (UTC{a} en Intl, UTC{b} en Date): un script reescribió una de ellas, así que el reloj no prueba nada",
   c_lang_info: "El inglés dice poco de dónde estás", c_lang_ok: "Tu idioma encaja con {ipc}", c_lang_also: "Tu idioma apunta a {cc}, pero también se habla en el país de la IP ({ipc})", c_lang_warn: "Tu idioma apunta a {cc}; la IP está en {ipc}",
   c_rtc_off: "WebRTC está desactivado: no hay nada que filtrar", c_rtc_ok: "La misma dirección que ve la página", c_rtc_none: "No llegó ninguna dirección pública",
   c_rtc_bad: "Filtra otra dirección: {ip}", c_rtc_warn: "También aparece otra dirección: {ip} (puede ser solo IPv6)",

@@ -12,7 +12,7 @@ export default {
   // après le portrait, les prochaines étapes (#148 ; pour l’instant en chinois et en anglais seulement)
   tn_h: "Comment devenir moins reconnaissable", tn_more: "Voir comment c'est lu",
   tn_l_fix: "Modifiable", tn_l_rare: "Rare", tn_l_common: "Courant",
-  tn_ck_tz: "Votre horloge est réglée sur un fuseau qui ne correspond pas à l'adresse vue par ce site, et un site y voit un proxy ou un VPN. Réglez le fuseau du système sur celui de l'adresse, ou connectez-vous depuis un réseau de ce pays.",
+  tn_ck_tz: "Ici, le fuseau du système de votre appareil est comparé au fuseau de l’adresse que voit ce site : s’ils diffèrent, la ligne s’allume. Un fuseau changé à la main l’allume aussi : c’est un signal que les sites lisent, pas la preuve d’un proxy ou d’un VPN. Pour l’éteindre, remettez le fuseau du système sur l’endroit réel de l’appareil, ou connectez-vous depuis un réseau du pays de l’IP.",
   tn_ck_dns: "Le résolveur DNS qui répond pour vous se trouve dans un autre pays : les requêtes vous trahissent même quand la page ne le fait pas. Activez le DNS du VPN ou le DNS chiffré (DNS over HTTPS) pour que les requêtes sortent au même endroit que votre trafic.",
   tn_ck_lang: "La langue du navigateur renvoie à un autre pays que votre adresse. Alignez la langue du navigateur, celle du système et les paramètres régionaux sur l'adresse : c'est l'une des premières choses qu'un site recoupe.",
   tn_ck_webrtc: "WebRTC donne une autre adresse en plus de celle vue par la page. Désactivez-le, ou utilisez un navigateur ou une extension qui le garde dans le VPN.",
@@ -43,7 +43,7 @@ export default {
   s_canvas: "Canvas", s_webgl: "WebGL", s_audio: "Audio", s_fontfp: "Liste des polices", s_fpid: "Empreinte combinée", s_rand: "Protection anti-empreinte",
 
   c_tz: "Fuseau et IP", c_lang: "Langue et IP", c_webrtc: "Fuite WebRTC", c_dc: "IP de datacenter", c_ua: "User agent et système", c_fp: "Empreinte traçable", c_bot: "Automatisation",
-  c_tz_ok: "Tous deux en UTC{a}", c_tz_bad: "L’IP ({ipc}) est en UTC{a}, votre système en UTC{b}", c_tz_off: "L’IP est sur {A}, mais l’horloge de votre appareil est réglée sur {B}", c_tz_near: "Même pays ({ipc}), mais l’IP est sur {A} et l’horloge de votre appareil sur {B}", c_tz_self: "Les deux lectures du fuseau par le navigateur lui-même ne concordent pas (UTC{a} via Intl, UTC{b} via Date) : un script en a réécrit une, donc l'horloge ne prouve rien",
+  c_tz_ok: "Tous deux en UTC{a}", c_tz_bad: "L’IP ({ipc}) est en UTC{a}, votre système en UTC{b}", c_tz_off: "L’IP est sur {A}, mais l’horloge de votre appareil est réglée sur {B} (un fuseau changé à la main donne le même résultat)", c_tz_near: "Même pays ({ipc}), mais l’IP est sur {A} et l’horloge de votre appareil sur {B}", c_tz_self: "Les deux lectures du fuseau par le navigateur lui-même ne concordent pas (UTC{a} via Intl, UTC{b} via Date) : un script en a réécrit une, donc l'horloge ne prouve rien",
   c_lang_info: "L’anglais ne dit presque rien de l’endroit où vous êtes", c_lang_ok: "Votre langue correspond au pays de l’IP : {ipc}", c_lang_also: "Votre langue renvoie à {cc}, mais elle est aussi parlée dans le pays de l’IP ({ipc})", c_lang_warn: "Votre langue renvoie à {cc}, alors que l’IP est ici : {ipc}",
   c_rtc_off: "WebRTC est désactivé : rien ne peut fuir", c_rtc_ok: "Même adresse que celle vue par la page", c_rtc_none: "Aucune adresse publique obtenue",
   c_rtc_bad: "Une autre adresse fuit : {ip}", c_rtc_warn: "Une autre adresse aussi : {ip} (peut-être simplement votre IPv6)",

@@ -12,7 +12,7 @@ export default {
   // 画像之后：下一步（#148，目前只有中文和英文显示）
   tn_h: "怎么让自己没那么独特", tn_more: "看它是怎么读出来的",
   tn_l_fix: "可以改", tn_l_rare: "少见", tn_l_common: "常见",
-  tn_ck_tz: "你的系统时区和本站看到的 IP 不在一个地方，网站会据此判断你在用代理或 VPN。把系统时区改成 IP 所在地，或从那个国家的网络连过来。",
+  tn_ck_tz: "这一项比较的是设备的系统时区与本站看到的 IP 所在时区，两者不一致就会亮。自己把时区改到别处也会亮：这只是网站会读到的一个信号，不等于你在用代理或 VPN。想让它不再亮，可以把系统时区改回设备实际所在，或从 IP 所在国家的网络连过来。",
   tn_ck_dns: "替你做解析的 DNS 在另一个国家：即使网页本身不露馅，查询也会暴露你。打开 VPN 自带的 DNS 或加密 DNS（DNS over HTTPS），让查询和流量从同一个地方出去。",
   tn_ck_lang: "浏览器语言指向的国家和 IP 不一致。把浏览器语言、系统语言和区域设置改成 IP 所在地；这是网站最先对照的几项之一。",
   tn_ck_webrtc: "WebRTC 又交出了本站没看到的另一个地址。关掉它，或用能把它关在 VPN 里的浏览器或扩展。",
@@ -43,7 +43,7 @@ export default {
   s_canvas: "Canvas", s_webgl: "WebGL", s_audio: "音频", s_fontfp: "字体列表", s_fpid: "综合指纹", s_rand: "防指纹",
 
   c_tz: "时区和 IP", c_lang: "语言和 IP", c_webrtc: "WebRTC 泄露", c_dc: "机房 IP", c_ua: "UA 和真实系统", c_fp: "指纹追踪", c_bot: "自动化痕迹",
-  c_tz_ok: "都是 UTC{a}", c_tz_bad: "IP 在{ipc}（UTC{a}），系统时区却是 UTC{b}", c_tz_off: "IP 在{A}，你设备的时钟却设成了{B}", c_tz_near: "都在{ipc}，但 IP 在{A}，设备时钟设成了{B}", c_tz_self: "浏览器自己两处读到的时区对不上（Intl 是 UTC{a}，Date 是 UTC{b}）：有脚本改了一处，这时钟不能作数",
+  c_tz_ok: "都是 UTC{a}", c_tz_bad: "IP 在{ipc}（UTC{a}），系统时区却是 UTC{b}", c_tz_off: "IP 在{A}，你设备的时钟却设成了{B}（自己改的时区也一样）", c_tz_near: "都在{ipc}，但 IP 在{A}，设备时钟设成了{B}", c_tz_self: "浏览器自己两处读到的时区对不上（Intl 是 UTC{a}，Date 是 UTC{b}）：有脚本改了一处，这时钟不能作数",
   c_lang_info: "英语哪儿都有人用，看不出你在哪", c_lang_ok: "语言和{ipc}对得上", c_lang_also: "语言指向{cc}，但{ipc}也讲这种语言", c_lang_warn: "语言指向{cc}，IP 却在{ipc}",
   c_rtc_off: "WebRTC 已关闭，没什么可泄露的", c_rtc_ok: "和网页看到的地址一样", c_rtc_none: "没拿到公网地址",
   c_rtc_bad: "泄露了另一个地址：{ip}", c_rtc_warn: "还有另一个地址：{ip}（可能只是你的 IPv6）",
