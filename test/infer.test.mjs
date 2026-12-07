@@ -1,7 +1,7 @@
 // What the readings are taken to mean: system and browser, graphics card, keyboard, network, nationality, checks.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { macOf, v6Type, tunnelOf, langCC, nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, netOf, sysLangs, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, discreteGpu, isRelayIp, rfpClock, isIntegratedGpu, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, inChina, platformOff, glVendorOff, idLies, armSay, armGpu } from "../src/infer.mjs";
+import { macOf, v6Type, tunnelOf, langCC, nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, netOf, sysLangs, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, discreteGpu, isRelayIp, rfpClock, isIntegratedGpu, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, inChina, platformOff, glVendorOff, idLies, armSay, armGpu, keystrokeStats } from "../src/infer.mjs";
 import { cleanSeen, rarity, durOf } from "../src/traits.mjs";
 import { kindOf, endpoints, readAnchors, VERSION as EGRESS_VERSION } from "../src/egress.js";
 import { regionName, flagCode } from "../src/regions.mjs";
@@ -62,6 +62,17 @@ test("nationality: the language first, plain English defers to the time zone", (
   assert.deepEqual(checks({ langs: ["zh-CN", "en"], ipcc: "SG" }).lang, ["ok", "c_lang_also", { cc: "CN" }]);
   assert.equal(checks({ langs: ["zh-CN"], ipcc: "CN" }).lang[1], "c_lang_ok");
   assert.equal(checks({ langs: ["es-ES"], ipcc: "MX" }).lang[1], "c_lang_also");
+});
+
+test("typing rhythm: median hold and gap, a short stable pattern, no reading from broken pairs", () => {
+  const s = keystrokeStats([[0, 80], [180, 260], [360, 430]]);
+  assert.equal(s.held, 80);          // holds 80, 80, 70
+  assert.equal(s.gap, 100);          // gaps 100, 100
+  assert.equal(s.keys, 3);
+  assert.match(s.pattern, /^[0-9a-f]{4}$/);
+  assert.equal(keystrokeStats([[0, 80], [180, 260]]).pattern, keystrokeStats([[0, 80], [180, 260]]).pattern); // deterministic
+  assert.equal(keystrokeStats([[10, 5]]).keys, 0);   // a keyup before its keydown is no reading
+  assert.deepEqual(keystrokeStats([]), { held: 0, gap: 0, keys: 0, pattern: keystrokeStats([]).pattern });
 });
 
 test("system and kind of device", () => {

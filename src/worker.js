@@ -10,6 +10,7 @@
 // No address and no request is logged; the counter keeps numbers per value, no record of a single visit. Every other
 // path is a bare 404 (the 1ms.dog shell shows its own page for those).
 import { decode, findings, tier, SLUG, parsePath } from "./share.mjs";
+import { plainPage, plainLang } from "./plain.mjs";
 import { SNIFFERS } from "./sniffers.mjs";
 import { Tally } from "./tally.mjs";
 import { regionName } from "./regions.mjs";
@@ -153,6 +154,19 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname === "cross.1ms.one") return framePage(url);
+    // the no-script view: what the request alone tells the site, in a page with no script
+    const plain = plainLang(url.pathname);
+    if (plain) {
+      if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
+      const lang = plain;
+      const h = {};
+      for (const [k, v] of request.headers) if (!SKIP.test(k)) h[k] = v;
+      const html = plainPage({ lang, d: I18N[lang], slug: SLUG[lang], ip: request.headers.get("CF-Connecting-IP") || "", cf: request.cf || {}, h });
+      return new Response(html, { headers: {
+        "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
+    }
     const r = parsePath(url.pathname);
     if (r && request.method === "GET") return result(request, env, r, url);
     if (url.pathname === "/api/seen" || url.pathname === "/api/stats") return tally(request, env, url);

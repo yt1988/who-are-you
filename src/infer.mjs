@@ -671,3 +671,20 @@ export function glVendorOff(vendor, renderer) {
   const v = /^Google Inc\. \(([^)]+)\)/.exec(vendor || ""), r = /^ANGLE \(([^,]+),/.exec(renderer || "");
   return !!(v && r && v[1].trim().toLowerCase() !== r[1].trim().toLowerCase());
 }
+// Keystroke timing, from [[keydown, keyup], ...] in event order: the median hold and gap in ms, how many keys were
+// timed, and a short pattern hash. Pure, so it is tested; the page keeps the events in memory only (typing rhythm is
+// the kind of behavior a site can time without asking).
+export function keystrokeStats(pairs) {
+  const hold = [], gap = [];
+  let up = null;
+  for (const [d, u] of pairs) {
+    if (u >= d) hold.push(u - d);
+    if (up != null && d >= up) gap.push(d - up);
+    up = u;
+  }
+  const med = a => a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : 0;
+  const s = hold.map(Math.round).join(",") + "|" + gap.map(Math.round).join(",");
+  let x = 2166136261;
+  for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
+  return { held: med(hold), gap: med(gap), keys: hold.length, pattern: (x >>> 0).toString(16).padStart(8, "0").slice(0, 4) };
+}

@@ -256,7 +256,7 @@ export async function build({ check = false } = {}) {
         .replace(/\{\{a:(\w+)\}\}/g, (m, k) => esc(T(k)))   // translated attribute values (aria-label)
         .replace("{{lang}}", lang).replace("{{pathsAttr}}", esc(JSON.stringify(paths))).replace("{{rootAttr}}", slug ? "" : " data-root")
         .replace("{{prepaint}}", PREPAINT).replace("{{head}}", head).replace("{{ext}}", EXT).replace("{{js}}", jsName).replace("{{strings}}", sName)
-        .split("{{homeHref}}").join(path(slug)).replace("{{statsHref}}", path(slug, "stats")).replace("{{langOpts}}", langOpts).replace("{{focus}}", focus).replace("{{mainAttr}}", page ? ` class="topic${PAGES[page].stats ? " stats" : ""}"` : "").replace("{{heroTitle}}", heroTitle)
+        .split("{{homeHref}}").join(path(slug)).replace("{{statsHref}}", path(slug, "stats")).replace("{{langOpts}}", langOpts).replace("{{focus}}", focus)	.replace("{{noscript}}", `<noscript><section class="card" style="margin-bottom:16px"><h2 style="margin:0 0 8px;font-size:18px;line-height:1.35">${esc(T("nojs_h"))}</h2><p style="margin:0 0 8px;opacity:.75">${esc(T("nojs_p"))}</p><p style="margin:0"><a style="color:inherit;text-decoration:underline;text-underline-offset:2px" href="${path(slug, "plain")}">${esc(T("nojs_a"))}</a></p></section></noscript>`).replace("{{mainAttr}}", page ? ` class="topic${PAGES[page].stats ? " stats" : ""}"` : "").replace("{{heroTitle}}", heroTitle)
         .replace("{{story}}", storyHtml(T("story"), lang)).replace("{{tune}}", tune).replace("{{checks}}", checks).replace("{{todoSk}}", TODO_SK).replace("{{iaTxt}}", esc(T("ia_txt")).replace("{app}", '<b class="ia-n"></b>')).replace("{{segs}}", CHECKS.map(c => `<i data-c="${c}"></i>`).join(""))
         .replace("{{eyebrow}}", esc(T("eyebrow").replace("{n}", SNIFFERS.length))).replace("{{groups}}", groups).replace("{{topics}}", topics)
         .replace("{{helpNav}}", helpNav).replace("{{helpC}}", helpC).replace("{{data}}", JSON.stringify(data).replace(/</g, "\\u003c"));
@@ -317,7 +317,7 @@ export async function build({ check = false } = {}) {
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
-  Permissions-Policy: geolocation=(self), payment=(), usb=(self), interest-cohort=()
+  Permissions-Policy: geolocation=(self), payment=(), usb=(self), bluetooth=(self), interest-cohort=()
   Accept-CH: Sec-CH-UA-Full-Version-List, Sec-CH-UA-Arch, Sec-CH-UA-Bitness, Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-WoW64, Sec-CH-UA-Form-Factors
 /assets/*
   Cache-Control: public, max-age=604800

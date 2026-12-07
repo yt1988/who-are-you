@@ -36,6 +36,7 @@
 
   <main id="main"{{mainAttr}}>
     {{focus}}
+    {{noscript}}
     <section class="hero card">
       <div class="hero-b">
         <div class="col who">
@@ -149,6 +150,20 @@
         <button class="icon-btn" type="button" data-hstep="1" aria-label="{{a:a_next}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>
       </div>
       <div class="help-c" id="helpC">{{helpC}}</div>
+    </div>
+  </div>
+</div>
+<div class="scrim" id="typing" hidden>
+  <div class="dialog typing" role="dialog" aria-modal="true" aria-labelledby="typingT">
+    <div class="dlg-h"><h2 id="typingT" data-i="s_typing"></h2>
+      <button class="icon-btn" data-close type="button" aria-label="{{a:a_close}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="typing-b">
+      <p data-i="tp_lead"></p>
+      <p class="tp-phrase" id="tpPhrase" lang="en">the quick brown fox jumps over the lazy dog</p>
+      <input id="tpInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-labelledby="tpPhrase">
+      <p class="tp-out" id="tpOut" aria-live="polite"></p>
+      <p class="tp-saved" data-i="tp_saved"></p>
+      <button type="button" class="btn sm" id="tpReset" data-i="tp_again" hidden></button>
     </div>
   </div>
 </div>

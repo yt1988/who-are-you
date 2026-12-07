@@ -763,3 +763,11 @@ html[data-who-embed] .bar { margin: 0 -16px; padding: 10px 16px 12px; }
 html[data-old] .story-w, html[data-old] #mSlot, html[data-old] .lbs, html[data-old] .un-go, html[data-old] .todo,
 html[data-old] .ck, html[data-old] .col.disg, html[data-old] .probes, html[data-old] .disg, html[data-old] .idc,
 html[data-old] .live, html[data-old] .acts, html[data-old] .scene, html[data-old] .target { display: none !important; }
+
+/* the typing-rhythm dialog: the visitor types a sentence and sees the timing a site could keep (nothing stored) */
+.typing-b { padding: 2px 20px 20px; }
+.typing-b p { margin: 0 0 12px; color: var(--muted); }
+.typing-b .tp-phrase { padding: 10px 12px; border-radius: 10px; background: var(--ink-soft); color: var(--ink); font: 500 15px/1.5 var(--f-ui); }
+.typing-b #tpInput { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); font: 16px var(--f-ui); }
+.typing-b .tp-out { min-height: 1.5em; margin-top: 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.typing-b .tp-saved { font-size: 12px; }

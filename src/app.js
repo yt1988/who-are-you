@@ -7,7 +7,7 @@ import { GROUPS, SNIFFERS, BLANKS, CHECKS, PROTO, COUNTED, TODO_SK } from "./sni
 import { TRAITS, rarity, MIN_TOTAL, durOf, STUCK_MS } from "./traits.mjs";
 import { TW, flagCode } from "./regions.mjs";
 import { encode, decode, linkPath, parsePath } from "./share.mjs";
-import { nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, tzCC, inChina, langCC, sysLangs, SYS_FONT_LIST, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, isIntegratedGpu, discreteGpu, isRelayIp, rfpClock, idLies, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, platformOff, glVendorOff, armSay, armGpu, tunnelOf, macOf, v6Type } from "./infer.mjs";
+import { nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, tzCC, inChina, langCC, sysLangs, SYS_FONT_LIST, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, isIntegratedGpu, discreteGpu, isRelayIp, rfpClock, idLies, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, platformOff, glVendorOff, armSay, armGpu, tunnelOf, macOf, v6Type, keystrokeStats } from "./infer.mjs";
 import { wasmProbe, WASM_FEATURES } from "./wasm.mjs";
 import { TZ_CC, readAnchors } from "./egress.js";
 import { appleModel, pcKind, bucket, batteryReading } from "./models.mjs";
@@ -278,7 +278,7 @@ import { exifOf } from "./exif.mjs";
 
   // what the server saw: the address, Cloudflare's data for it, TLS, the headers, the clock
   async function server() {
-    const ids = ["ip", "geo", "coords", "isp", "tzip", "ptr", "edge", "proto", "tlsfp", "clock", "h_ua", "h_lang", "h_chua", "h_plat", "h_enc", "h_dnt"];
+    const ids = ["ip", "geo", "coords", "isp", "tzip", "ptr", "edge", "proto", "tlsfp", "clock", "h_ua", "h_lang", "h_chua", "h_plat", "h_enc", "h_acc", "h_dnt"];
     let j, t0, t1;
     try {
       t0 = Date.now();
@@ -313,6 +313,8 @@ import { exifOf } from "./exif.mjs";
     hv("h_ua", h["user-agent"]); hv("h_lang", h["accept-language"]); hv("h_chua", h["sec-ch-ua"]);
     hv("h_plat", [h["sec-ch-ua-platform"], h["sec-ch-ua-mobile"] === "?1" ? "mobile" : ""].filter(Boolean).join(" · "));
     hv("h_enc", h["accept-encoding"]);
+    // (what the browser says it can take: image and format support before any script runs)
+    hv("h_acc", h.accept);
     hv("h_dnt", [h.dnt != null ? "DNT: " + h.dnt : "", h["sec-gpc"] != null ? "Sec-GPC: " + h["sec-gpc"] : ""].filter(Boolean).join(" · "));
     // (a proxy or gateway on the way that names itself; most home lines send neither, so the row says so)
     const vh = [h.via ? "Via: " + h.via : "", h.forwarded ? "Forwarded: " + h.forwarded : ""].filter(Boolean).join(" · ");
@@ -723,11 +725,47 @@ import { exifOf } from "./exif.mjs";
   // Devices a site may already name: once a site has been given a USB, HID or serial device, getDevices/getPorts lists
   // it again without asking, so the list of what is plugged in can follow the permission around
   async function devices() {
-    let u = 0, h = 0, s = 0;
+    let u = 0, h = 0, s = 0, b = 0;
     try { if (navigator.usb) u = (await navigator.usb.getDevices()).length; } catch (e) {}
     try { if (navigator.hid) h = (await navigator.hid.getDevices()).length; } catch (e) {}
     try { if (navigator.serial) s = (await navigator.serial.getPorts()).length; } catch (e) {}
-    txt("devs", u + h + s ? t("devs_v", { u, h, s }) : t("devs_none"));
+    // (the Bluetooth devices a site was already given, where the browser keeps that list: the same no-prompt reading)
+    try { if (navigator.bluetooth && navigator.bluetooth.getDevices) b = (await navigator.bluetooth.getDevices()).length; } catch (e) {}
+    txt("devs", u + h + s + b ? t("devs_v", { u, h, s, b }) : t("devs_none"));
+  }
+
+  // Typing rhythm: how long each key is held and the pauses between keys, timed only while the dialog is open, kept in
+  // memory, never stored or sent. Behind the row's button, like the other readings that need the visitor to act.
+  function typing() {
+    row("typing", `<button type="button" class="pa-go tp-go">${esc(t("tp_btn"))}</button>`, { why: t("tp_why") });
+    const b = $('.pr[data-s="typing"] .tp-go');
+    if (!b) return;
+    const PHRASE = "the quick brown fox jumps over the lazy dog";
+    b.onclick = () => {
+      const input = $("#tpInput"), out = $("#tpOut"), again = $("#tpReset");
+      if (!input || !out || !again) return;
+      let pairs = [], down = 0, done = false, pasted = false;
+      const reset = () => {
+        pairs = []; down = 0; done = false; pasted = false;
+        input.value = ""; out.textContent = ""; again.hidden = true; input.focus();
+      };
+      const finish = () => {
+        if (done) return; done = true;
+        const s = keystrokeStats(pairs);
+        out.textContent = pasted || s.keys < 5 ? t("tp_paste") : t("tp_v", { h: Math.round(s.held), f: Math.round(s.gap), k: s.keys, p: s.pattern });
+        again.hidden = false;
+      };
+      input.onkeydown = e => { if (done || !e.isTrusted || e.isComposing || e.key.length !== 1) return; down = performance.now(); };
+      input.onkeyup = e => {
+        if (done || !e.isTrusted || e.isComposing || e.key.length !== 1 || !down) return;
+        pairs.push([down, performance.now()]); down = 0;
+        if (input.value === PHRASE) finish();
+      };
+      input.oninput = () => { if (!done && input.value === PHRASE) setTimeout(finish, 150); };
+      input.onpaste = () => { pasted = true; };
+      again.onclick = reset;
+      openDlg("typing"); reset(); input.focus();
+    };
   }
 
   function engine() {
@@ -1293,9 +1331,17 @@ import { exifOf } from "./exif.mjs";
 
   async function storage() {
     if (!navigator.storage || !navigator.storage.estimate) return na("storage");
-    const e = await within(navigator.storage.estimate(), 1500, null);
+    // (whether the browser promised to keep what this site stores — the difference a site reads between a first and a
+    // returning visitor — and how much is already kept; both readable without a prompt)
+    const [e, keep] = await Promise.all([
+      within(navigator.storage.estimate(), 1500, null),
+      typeof navigator.storage.persisted === "function" ? within(navigator.storage.persisted(), 1500, null) : null,
+    ]);
     if (!e || !e.quota) return na("storage");
-    txt("storage", t("sto_v", { n: e.quota >= 1e9 ? Math.round(e.quota / 1e9) + " GB" : Math.round(e.quota / 1e6) + " MB" }));
+    const sz = b => b >= 1e9 ? Math.round(b / 1e9) + " GB" : Math.round(b / 1e6) + " MB";
+    const val = [t("sto_v", { n: sz(e.quota) }), e.usage != null ? t("sto_used", { n: sz(e.usage) }) : "", keep ? t("sto_keep") : ""].filter(Boolean).join(" · ");
+    const why = e.usageDetails ? Object.entries(e.usageDetails).filter(([, v]) => v > 0).map(([k, v]) => k + ": " + sz(v)).join("\n") : "";
+    txt("storage", val, why ? { why } : undefined);
   }
 
   // What gives an automation tool away in the page itself, read without a permission: a headless browser's traces, a
@@ -1361,9 +1407,14 @@ import { exifOf } from "./exif.mjs";
 
   // What the browser offers a site to target ads with, cookies aside (Chrome's Privacy Sandbox). It changes with the
   // version, the region and the visitor's own settings; the row names what is here rather than judging it
-  function sandbox() {
+  async function sandbox() {
     const L = [], w = window;
-    if ("browsingTopics" in document) L.push("Topics");
+    // (presence stopped meaning anything: Chrome 158 still has document.browsingTopics but calling it throws
+    // "deprecated and has been removed", while Protected Audience, Shared Storage and Attribution Reporting are gone.
+    // Ask Topics and keep it only if it answers, which is what a page has to do to use it)
+    let topics = null;
+    try { topics = typeof document.browsingTopics === "function" ? document.browsingTopics() : null; } catch (e) {}
+    if (topics && await within(topics.then(() => true, () => false), 1500, false)) L.push("Topics");
     if (typeof navigator.runAdAuction === "function") L.push("Protected Audience");
     if (w.sharedStorage) L.push("Shared Storage");
     if (w.attributionReporting) L.push("Attribution Reporting");
@@ -3169,7 +3220,7 @@ import { exifOf } from "./exif.mjs";
       ["traces", "traces", traces], ["exif", "exif", exif], ["xsite", "xsite", xsite], ["lies", "lies", lies], ["icu", "icu", icu], ["scrollbar", "scrollbar", scrollbar], ["extwar", "extwar", extFiles],
       ["cssv", "cssv", cssLevel], ["smooth", "smooth", smoothing], ["geoloc", "geoloc", geoloc], ["sensors", "sensors", sensors], ["etag", "etag", etagId], ["trackers", "trackers", trackers],
       ["domrect", "domrect", domRect], ["svgrect", "svgrect", svgRect], ["textm", "textm", textMetrics], ["glimg", "glimg", glImage], ["gpulim", "gpulim", gpuLimits],
-      ["rtccodecs", "rtccodecs", rtcCodecs], ["recmime", "recmime", recMime], ["keys", "keys", engineKeys], ["timer", "timer", timerRes], ["callstack", "callstack", stackDepth], ["probe", ["tcpfp", "ja4", "h2fp"], probe], ["apis", "apis", apis], ["engver", "engver", engineVer], ["wasm", "wasm", wasmFeatures], ["mathfp", "mathfp", mathPrint], ["emoji", "emoji", emoji], ["hwdec", "hwdec", hwdec], ["heap", "heap", heap], ["sysui", "sysui", sysui], ["worker", "worker", workerNav], ["ai", "ai", builtinAI], ["xr", "xr", xr], ["gamepad", "gamepad", gamepad], ["ch", "ch", chHints], ["agent", "agent", async () => actPaint()]];
+      ["rtccodecs", "rtccodecs", rtcCodecs], ["recmime", "recmime", recMime], ["keys", "keys", engineKeys], ["timer", "timer", timerRes], ["callstack", "callstack", stackDepth], ["probe", ["tcpfp", "ja4", "h2fp"], probe], ["apis", "apis", apis], ["engver", "engver", engineVer], ["wasm", "wasm", wasmFeatures], ["mathfp", "mathfp", mathPrint], ["emoji", "emoji", emoji], ["hwdec", "hwdec", hwdec], ["heap", "heap", heap], ["sysui", "sysui", sysui], ["worker", "worker", workerNav], ["ai", "ai", builtinAI], ["xr", "xr", xr], ["gamepad", "gamepad", gamepad], ["ch", "ch", chHints], ["agent", "agent", async () => actPaint()], ["typing", "typing", typing]];
     const hw = guard(["os", "browser", "arch", "screen", "cpu", "mem", "touch", "conn"], hardware);
     const tasks = new Map(S.filter(([k]) => on(k) && !(EMBED && (k === "traces" || k === "etag")))
       .map(([k, ids, f]) => [k, guard(ids, f)]));

@@ -889,3 +889,31 @@ the row: 「自己改的时区也一样」/ "a time zone you set yourself looks 
 Tests: `npm test` (56) and `npm run smoke:quick` pass. Rendered with the #165 shape (Thailand address, clock on
 Asia/Shanghai): the row reads「IP 在中南半岛时间 UTC+07:00，你设备的时钟却设成了中国标准时间 UTC+08:00（自己改的时区也一样）」,
 and the next-steps body carries the new explanation.
+
+## 2026-12-07 — the edge's half without a script, the stale ad interfaces, and three readings that were missing
+
+A fresh look at what the page did not read found one wrong row and a few gaps, all checked in Chrome 158 (the build
+the visitor reports use):
+
+- **`psb` was wrong.** Chrome 158 keeps `document.browsingTopics` as a stub that throws `NotSupportedError:
+  … deprecated and has been removed`, while `runAdAuction`, `sharedStorage` and `attributionReporting` are gone. The
+  row listed Topics on presence alone. It now calls Topics and keeps it only if the call answers (sandbox test). The
+  other three still count by presence, for browsers where they exist.
+- **`h_acc` (Accept).** The request already names the image and document formats the browser takes; it is now a row
+  beside `Accept-Encoding`, and the Worker already sent the header.
+- **`storage`.** The row now reads `persisted()` (whether the browser promised not to evict this site's data — the
+  difference sites read between first and returning visitors) and `usage`, with `usageDetails` in its tooltip.
+- **`devs`.** `bluetooth.getDevices()` joins usb/hid/serial: the devices a site was already given, no prompt. The
+  pages' Permissions-Policy now allows `bluetooth=(self)`.
+- **No-script view.** A `<noscript>` block on every page says what stays empty and links to `/plain/` (and
+  `/<lang>/plain/`), a Worker-rendered page with no script at all: address, network, headers and connection, escaped,
+  `default-src 'none'`, nothing stored. The block only renders with JavaScript off, so the first screen's inlined CSS
+  did not grow (it stayed under its 13,500-character guard by using inline styles in the block itself).
+- **Typing rhythm.** A new row, opt-in like the gamepad and tracker readings: a dialog where the visitor types a
+  sentence; `keystrokeStats()` (pure, tested) reports median hold, median gap, key count and a short pattern hash.
+  Events stay in memory, the dialog says so; paste is called out because it has no rhythm to measure.
+
+The readings count is 136; all ten languages carry the new strings. Tests: `npm test` (62), `npm run smoke:quick`,
+and a mocked Chrome run showing `psb` empty on 158, the storage/Bluetooth/Accept rows filled, and the typing dialog
+returning "held 45 ms · gaps 1 ms · 43 keys · pattern …" for a typed sentence. The `/plain/` route is served by the
+Worker; if the 1ms.dog shell proxies only known page paths, that path needs adding there too.
