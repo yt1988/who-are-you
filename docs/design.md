@@ -917,3 +917,21 @@ The readings count is 136; all ten languages carry the new strings. Tests: `npm 
 and a mocked Chrome run showing `psb` empty on 158, the storage/Bluetooth/Accept rows filled, and the typing dialog
 returning "held 45 ms · gaps 1 ms · 43 keys · pattern …" for a typed sentence. The `/plain/` route is served by the
 Worker; if the 1ms.dog shell proxies only known page paths, that path needs adding there too.
+
+## 2026-12-09 — a second WebRTC address on an ordinary network is the carrier's other exit (#175)
+
+A Singapore visitor on a Singtel eSIM (iPhone, Chrome) was told the WebRTC row "leaked another address" (119.234.x,
+SingTel Mobile, AS45143). The page's own exit was SG and tz, DNS, conn, via and dc all agreed with it: no proxy. Mobile
+carriers' CGNAT commonly gives TCP and UDP different public pools, so the STUN address and the page's own differ — the
+check compared addresses exactly and called any same-family difference a leak.
+
+The second address is not looked up: that would send an address the visitor did not choose to share to a third party,
+and the page's IP is never stored, so a report cannot compare them afterwards. The only network information at hand is
+the page's own, `netKind(x.asn, x.org)`. A same-family second address now reads `c_rtc_second` (info: a carrier's
+second exit, common on mobile; a site sees both) when the page exit is an ordinary home network and not a relay.
+Behind a VPN, data-center or relay exit the other address is the real one and stays `bad`; the DNS contradiction only
+escalates on that bad. The IPv4/IPv6 warning is unchanged. The new sentence is in all ten languages.
+
+Tests: the #175 mobile shape is `info`; the same second address behind Mullvad is `bad`; the relay and dual-stack leak
+cases keep their verdicts (now naming a non-home network where the test means a leak). `npm test` (62) and
+`npm run smoke:quick` pass.

@@ -348,7 +348,14 @@ export function checks(x) {
   else {
     const st = (x.exits || []).filter(([id]) => id === "stack").map(([, ip]) => ip), site = [x.ip, ...(st.includes(x.ip) ? st : [])];
     const other = x.rtc.filter(ip => !site.includes(ip)), known = f => site.some(ip => fam(ip) === f), leak = other.filter(ip => known(fam(ip)));
-    out.webrtc = leak.length ? ["bad", "c_rtc_bad", { ip: leak[0] }] : other.length ? ["warn", "c_rtc_warn", { ip: other[0] }] : ["ok", x.rtc.length ? "c_rtc_ok" : "c_rtc_none", {}];
+    // A second address of the same family is a contradiction only when the page's own exit is not an ordinary one. On
+    // a home or mobile line, a carrier's CGNAT often gives TCP and UDP different pools, and a site just sees two
+    // addresses of the same provider (#175; the same lesson as #63). On a VPN, data-center or relay exit, the other
+    // address is the visitor's real one. Nothing here looks the second address up: that would send an address the
+    // visitor didn't choose to share to a third party, and the page IP is never kept, so the comparison is the edge's.
+    const ordinary = netKind(x.asn, x.org) === "home" && !isRelayIp(x.ip);
+    out.webrtc = leak.length ? (ordinary ? ["info", "c_rtc_second", { ip: leak[0] }] : ["bad", "c_rtc_bad", { ip: leak[0] }])
+      : other.length ? ["warn", "c_rtc_warn", { ip: other[0] }] : ["ok", x.rtc.length ? "c_rtc_ok" : "c_rtc_none", {}];
   }
   // the DNS resolver that looked the page's test name up, against the address's country. A mismatch is weak on its
   // own: the world has a few hundred public resolvers, so a small country's ordinary visitor resolves through a

@@ -46,7 +46,7 @@ export default {
   c_tz_ok: "都是 UTC{a}", c_tz_bad: "IP 在{ipc}（UTC{a}），系统时区却是 UTC{b}", c_tz_off: "IP 在{A}，你设备的时钟却设成了{B}（自己改的时区也一样）", c_tz_near: "都在{ipc}，但 IP 在{A}，设备时钟设成了{B}", c_tz_self: "浏览器自己两处读到的时区对不上（Intl 是 UTC{a}，Date 是 UTC{b}）：有脚本改了一处，这时钟不能作数",
   c_lang_info: "英语哪儿都有人用，看不出你在哪", c_lang_ok: "语言和{ipc}对得上", c_lang_also: "语言指向{cc}，但{ipc}也讲这种语言", c_lang_warn: "语言指向{cc}，IP 却在{ipc}",
   c_rtc_off: "WebRTC 已关闭，没什么可泄露的", c_rtc_ok: "和网页看到的地址一样", c_rtc_none: "没拿到公网地址",
-  c_rtc_bad: "泄露了另一个地址：{ip}", c_rtc_warn: "还有另一个地址：{ip}（可能只是你的 IPv6）",
+  c_rtc_bad: "泄露了另一个地址：{ip}", c_rtc_second: "另一个地址也回答了：{ip}（移动网络的运营商第二个出口很常见，网站会同时看到两个）", c_rtc_warn: "还有另一个地址：{ip}（可能只是你的 IPv6）",
   c_dc_ok: "普通网络：{org}", c_dc_warn: "{org} 是机房，网站看得出来",
   c_ua_info: "线索不够，没法比较", c_ua_ok: "各处一致：{a}", c_ua_bad: "UA 说是 {a}，其他线索却像 {b}",
   c_fp_same: "一直不变：网站能认出你", c_fp_rand: "每次都变：很难追踪",

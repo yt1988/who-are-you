@@ -46,7 +46,7 @@ export default {
   c_tz_ok: "都是 UTC{a}", c_tz_bad: "IP 在{ipc}（UTC{a}），系統時區卻是 UTC{b}", c_tz_off: "IP 在{A}，你裝置的時鐘卻設成{B}（自己改的時區也一樣）", c_tz_near: "都在{ipc}，但 IP 在{A}，裝置時鐘設成{B}", c_tz_self: "瀏覽器自己兩處讀到的時區對不上（Intl 是 UTC{a}，Date 是 UTC{b}）：有腳本改了一處，這時鐘不能算數",
   c_lang_info: "英文到處都有人用，看不出你在哪裡", c_lang_ok: "語言和{ipc}對得上", c_lang_also: "語言指向{cc}，但{ipc}也講這種語言", c_lang_warn: "語言指向{cc}，IP 卻在{ipc}",
   c_rtc_off: "WebRTC 已關閉，沒有東西會外洩", c_rtc_ok: "和網頁看到的位址一樣", c_rtc_none: "沒拿到公開位址",
-  c_rtc_bad: "外洩了另一個位址：{ip}", c_rtc_warn: "還有另一個位址：{ip}（可能只是你的 IPv6）",
+  c_rtc_bad: "外洩了另一個位址：{ip}", c_rtc_second: "另一個位址也回答了：{ip}（行動網路的電信商第二個出口很常見，網站會同時看到兩個）", c_rtc_warn: "還有另一個位址：{ip}（可能只是你的 IPv6）",
   c_dc_ok: "一般網路：{org}", c_dc_warn: "{org} 是機房，網站看得出來",
   c_ua_info: "線索不夠，沒辦法比對", c_ua_ok: "各處一致：{a}", c_ua_bad: "UA 說是 {a}，其他線索卻像 {b}",
   c_fp_same: "一直不變：網站認得出你", c_fp_rand: "每次都變：很難追蹤",

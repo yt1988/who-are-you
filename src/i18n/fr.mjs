@@ -46,7 +46,7 @@ export default {
   c_tz_ok: "Tous deux en UTC{a}", c_tz_bad: "L’IP ({ipc}) est en UTC{a}, votre système en UTC{b}", c_tz_off: "L’IP est sur {A}, mais l’horloge de votre appareil est réglée sur {B} (un fuseau changé à la main donne le même résultat)", c_tz_near: "Même pays ({ipc}), mais l’IP est sur {A} et l’horloge de votre appareil sur {B}", c_tz_self: "Les deux lectures du fuseau par le navigateur lui-même ne concordent pas (UTC{a} via Intl, UTC{b} via Date) : un script en a réécrit une, donc l'horloge ne prouve rien",
   c_lang_info: "L’anglais ne dit presque rien de l’endroit où vous êtes", c_lang_ok: "Votre langue correspond au pays de l’IP : {ipc}", c_lang_also: "Votre langue renvoie à {cc}, mais elle est aussi parlée dans le pays de l’IP ({ipc})", c_lang_warn: "Votre langue renvoie à {cc}, alors que l’IP est ici : {ipc}",
   c_rtc_off: "WebRTC est désactivé : rien ne peut fuir", c_rtc_ok: "Même adresse que celle vue par la page", c_rtc_none: "Aucune adresse publique obtenue",
-  c_rtc_bad: "Une autre adresse fuit : {ip}", c_rtc_warn: "Une autre adresse aussi : {ip} (peut-être simplement votre IPv6)",
+  c_rtc_bad: "Une autre adresse fuit : {ip}", c_rtc_second: "Une seconde adresse répond aussi : {ip} (souvent une deuxième sortie de l'opérateur sur mobile ; un site voit les deux)", c_rtc_warn: "Une autre adresse aussi : {ip} (peut-être simplement votre IPv6)",
   c_dc_ok: "Un réseau ordinaire : {org}", c_dc_warn: "{org} est un datacenter : les sites le voient",
   c_ua_info: "Pas assez d’indices pour comparer", c_ua_ok: "Tout concorde : {a}", c_ua_bad: "Le user agent annonce {a}, le reste ressemble à {b}",
   c_fp_same: "Stable : les sites peuvent vous reconnaître", c_fp_rand: "Change à chaque visite : difficile à suivre",

@@ -349,11 +349,17 @@ test("disguise checks", () => {
   // an IPv6 address this site sees too is no leak; one that differs from it is
   const v6 = [["ip", "1.2.3.4"], ["stack", "1.2.3.4"], ["stack", "2001:db8::1"]];
   assert.equal(checks({ ...base, exits: v6, rtc: ["2001:db8::1", "1.2.3.4"] }).webrtc[0], "ok");
-  assert.deepEqual(checks({ ...base, exits: v6, rtc: ["2001:db8::9", "1.2.3.4"] }).webrtc, ["bad", "c_rtc_bad", { ip: "2001:db8::9" }]);
+  assert.deepEqual(checks({ ...base, asn: 9009, org: "Mullvad VPN AB", exits: v6, rtc: ["2001:db8::9", "1.2.3.4"] }).webrtc, ["bad", "c_rtc_bad", { ip: "2001:db8::9" }]);
   // the IPv4 / IPv6 test went direct while the page went through the proxy: its addresses are the ones that leak
-  assert.deepEqual(checks({ ...base, ip: "2406:da14::1", exits: [["ip", "2406:da14::1"], ["stack", "1.2.3.4"], ["stack", "2408:8207::1"]], rtc: ["1.2.3.4", "2408:8207::1"] }).webrtc, ["bad", "c_rtc_bad", { ip: "2408:8207::1" }]);
+  assert.deepEqual(checks({ ...base, asn: 16509, org: "Amazon.com, Inc.", ip: "2406:da14::1", exits: [["ip", "2406:da14::1"], ["stack", "1.2.3.4"], ["stack", "2408:8207::1"]], rtc: ["1.2.3.4", "2408:8207::1"] }).webrtc, ["bad", "c_rtc_bad", { ip: "2408:8207::1" }]);
   // the address another destination sees (a rule-based proxy's direct route) still leaks to this site
-  assert.equal(checks({ ...base, ip: "5.6.7.8", exits: [["ip", "5.6.7.8"], ["ex_cn", "1.2.3.4"]], rtc: ["1.2.3.4"] }).webrtc[0], "bad");
+  assert.equal(checks({ ...base, asn: 9009, org: "Mullvad VPN AB", ip: "5.6.7.8", exits: [["ip", "5.6.7.8"], ["ex_cn", "1.2.3.4"]], rtc: ["1.2.3.4"] }).webrtc[0], "bad");
+  // #175: a second address on an ordinary network is a carrier's other exit (CGNAT), not a leak — mobile networks
+  // often give TCP and UDP different pools; behind a VPN or data-center exit the same second address is the real one
+  const mobile = { ...base, ipcc: "SG", tz: "Asia/Singapore", asn: 45143, org: "Singtel Mobile", ip: "119.234.10.1", rtc: ["119.234.20.9"] };
+  assert.deepEqual(checks(mobile).webrtc, ["info", "c_rtc_second", { ip: "119.234.20.9" }]);
+  assert.deepEqual(checks({ ...mobile, asn: 9009, org: "Mullvad VPN AB" }).webrtc, ["bad", "c_rtc_bad", { ip: "119.234.20.9" }]);
+  assert.equal(checks({ ...base, rtc: ["1.2.3.9"] }).webrtc[0], "info");   // no ASN: ordinary, so a hint only
   assert.equal(checks({ ...base, rtc: false }).webrtc[1], "c_rtc_off");
   // a user agent that claims a Mac on a Direct3D card
   assert.deepEqual(checks({ ...base, uaOS: "macOS", hintOS: null }).ua, ["bad", "c_ua_bad", { a: "macOS", b: "Windows" }]);
@@ -432,7 +438,7 @@ test("DNS leak: the resolver's country against the address's", () => {
   // it is a contradiction only with another check saying the route is inconsistent: another system opened the
   // connection, or WebRTC gave away an address the page's exit does not have
   assert.equal(checks({ ipcc: "HU", dnsCC: "DE", uaOS: "Windows", conn: { os: "linux", pseudo: "m,a,s,p", engine: "V8" } }).dns[0], "bad");
-  assert.equal(checks({ ipcc: "HU", dnsCC: "DE", ip: "1.2.3.4", rtc: ["5.6.7.8"] }).dns[0], "bad");
+  assert.equal(checks({ ipcc: "HU", dnsCC: "DE", asn: 9009, org: "Mullvad VPN AB", ip: "1.2.3.4", rtc: ["5.6.7.8"] }).dns[0], "bad");
   // (a cloud's wide MTU says a server opened the connection, which is what a tunnel is: not a contradiction on its own)
   assert.equal(checks({ ipcc: "HU", dnsCC: "DE", conn: { mtu: 9001 } }).dns[0], "warn");
   // a Windows SYN over IPv6 keeps its layout but the router's RA makes the hop limit 64: windows, not unix (#138)

@@ -46,7 +46,7 @@ export default {
   c_tz_ok: "Ambos en UTC{a}", c_tz_bad: "La IP está en {ipc} (UTC{a}), tu sistema en UTC{b}", c_tz_off: "La IP está en {A}, pero el reloj de tu dispositivo está en {B} (cambiar la zona tú mismo también se ve así)", c_tz_near: "Mismo país ({ipc}), pero la IP está en {A} y el reloj de tu dispositivo en {B}", c_tz_self: "Las dos lecturas de la zona que hace el propio navegador no coinciden (UTC{a} en Intl, UTC{b} en Date): un script reescribió una de ellas, así que el reloj no prueba nada",
   c_lang_info: "El inglés dice poco de dónde estás", c_lang_ok: "Tu idioma encaja con {ipc}", c_lang_also: "Tu idioma apunta a {cc}, pero también se habla en el país de la IP ({ipc})", c_lang_warn: "Tu idioma apunta a {cc}; la IP está en {ipc}",
   c_rtc_off: "WebRTC está desactivado: no hay nada que filtrar", c_rtc_ok: "La misma dirección que ve la página", c_rtc_none: "No llegó ninguna dirección pública",
-  c_rtc_bad: "Filtra otra dirección: {ip}", c_rtc_warn: "También aparece otra dirección: {ip} (puede ser solo IPv6)",
+  c_rtc_bad: "Filtra otra dirección: {ip}", c_rtc_second: "También responde otra dirección: {ip} (en móvil es habitual una segunda salida del operador; un sitio ve las dos)", c_rtc_warn: "También aparece otra dirección: {ip} (puede ser solo IPv6)",
   c_dc_ok: "Una red normal: {org}", c_dc_warn: "{org} es un centro de datos, y las webs lo notan",
   c_ua_info: "No hay pistas suficientes para comparar", c_ua_ok: "Todo coincide: {a}", c_ua_bad: "El user agent dice {a}; lo demás parece {b}",
   c_fp_same: "Estable: las webs pueden reconocerte", c_fp_rand: "Cambia cada vez: difícil de rastrear",

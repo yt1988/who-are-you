@@ -46,7 +46,7 @@ export default {
   c_tz_ok: "둘 다 UTC{a}", c_tz_bad: "IP 위치 {ipc}: UTC{a}, 시스템: UTC{b}", c_tz_off: "IP는 {A} 시간대인데, 기기 시계는 {B}에 맞춰져 있어요 (직접 바꾼 시간대도 마찬가지예요)", c_tz_near: "같은 나라({ipc})지만 IP는 {A}, 기기 시계는 {B}에 맞춰져 있어요", c_tz_self: "브라우저가 스스로 읽은 시간대가 서로 달라요(Intl은 UTC{a}, Date는 UTC{b}): 한쪽을 스크립트가 바꿨으니 시계는 믿을 수 없어요",
   c_lang_info: "영어만으로는 위치를 알 수 없어요", c_lang_ok: "언어가 IP 위치({ipc})와 맞아요", c_lang_also: "언어는 {cc}를 가리키지만 {ipc}에서도 쓰여요", c_lang_warn: "언어는 {cc}, IP는 {ipc}: 서로 달라요",
   c_rtc_off: "WebRTC가 꺼져 있어 샐 주소가 없어요", c_rtc_ok: "페이지가 보는 주소와 같아요", c_rtc_none: "공인 주소가 돌아오지 않았어요",
-  c_rtc_bad: "다른 주소가 새고 있어요: {ip}", c_rtc_warn: "다른 주소도 보여요: {ip}(IPv6일 수도 있어요)",
+  c_rtc_bad: "다른 주소가 새고 있어요: {ip}", c_rtc_second: "다른 주소도 응답했어요: {ip} (모바일망에서는 통신사의 두 번째 출구가 흔하고, 사이트는 둘 다 봐요)", c_rtc_warn: "다른 주소도 보여요: {ip}(IPv6일 수도 있어요)",
   c_dc_ok: "일반 네트워크: {org}", c_dc_warn: "{org}: 데이터센터 IP라서 사이트가 알아챌 수 있어요",
   c_ua_info: "비교할 단서가 부족해요", c_ua_ok: "모두 일치해요: {a}", c_ua_bad: "UA상으로는 {a}, 나머지 단서로는 {b}: 서로 맞지 않아요",
   c_fp_same: "지문이 그대로라서 사이트가 알아볼 수 있어요", c_fp_rand: "매번 바뀌어서 추적하기 어려워요",

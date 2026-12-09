@@ -46,7 +46,7 @@ export default {
   c_tz_ok: "Os dois em UTC{a}", c_tz_bad: "IP em {ipc} está em UTC{a}, seu sistema em UTC{b}", c_tz_off: "O IP está em {A}, mas o relógio do aparelho está em {B} (um fuso trocado à mão também aparece assim)", c_tz_near: "Mesmo país ({ipc}), mas o IP está em {A} e o relógio do aparelho em {B}", c_tz_self: "As duas leituras do fuso feitas pelo próprio navegador não batem (UTC{a} no Intl, UTC{b} no Date): um script reescreveu uma delas, então o relógio não prova nada",
   c_lang_info: "Inglês diz pouco sobre onde você está", c_lang_ok: "Seu idioma combina com {ipc}", c_lang_also: "Seu idioma aponta para {cc}, mas também é falado no país do IP ({ipc})", c_lang_warn: "Seu idioma aponta para {cc}; o IP está em {ipc}",
   c_rtc_off: "WebRTC desligado: nada para vazar", c_rtc_ok: "O mesmo endereço que a página vê", c_rtc_none: "Nenhum endereço público voltou",
-  c_rtc_bad: "Vaza outro endereço: {ip}", c_rtc_warn: "Aparece outro endereço também: {ip} (pode ser só IPv6)",
+  c_rtc_bad: "Vaza outro endereço: {ip}", c_rtc_second: "Outro endereço também responde: {ip} (em redes móveis é comum uma segunda saída da operadora; um site vê os dois)", c_rtc_warn: "Aparece outro endereço também: {ip} (pode ser só IPv6)",
   c_dc_ok: "Uma rede comum: {org}", c_dc_warn: "{org} é um data center, e os sites percebem",
   c_ua_info: "Não há pistas suficientes para comparar", c_ua_ok: "Tudo bate: {a}", c_ua_bad: "O user agent diz {a}; o resto parece {b}",
   c_fp_same: "Estável: os sites conseguem reconhecer você", c_fp_rand: "Muda toda vez: difícil de rastrear",
