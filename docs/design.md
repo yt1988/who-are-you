@@ -935,3 +935,15 @@ escalates on that bad. The IPv4/IPv6 warning is unchanged. The new sentence is i
 Tests: the #175 mobile shape is `info`; the same second address behind Mullvad is `bad`; the relay and dual-stack leak
 cases keep their verdicts (now naming a non-home network where the test means a leak). `npm test` (62) and
 `npm run smoke:quick` pass.
+
+## 2026-12-13 — the DNS row says what it reads (#183)
+
+#181 (and #37 before it) had a visitor reading the DNS check as a wrong verdict: they knew which resolver they had
+set, but the row reads the resolver that actually performed the query (`*.edns.ip-api.com`), which is often the ISP's
+or a proxy's DNS that didn't follow the proxy. The verdict was right; the tip named fixes without saying what was
+compared. Each `tip_dns`, `tip_dns_win`, `tip_dns_mac`, `tip_dns_ios` and `tip_dns_and` now opens with that sentence —
+the actual resolver, not the DNS in your settings; a country difference usually means the proxy's DNS doesn't follow
+the proxy, or a phone or router points elsewhere — before the existing steps. Ten languages; no reading, level or
+verdict changed (a warn stays a warn).
+
+Tests: `npm test` (62) and `npm run smoke:quick` pass.
