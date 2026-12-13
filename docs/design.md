@@ -947,3 +947,12 @@ the proxy, or a phone or router points elsewhere — before the existing steps. 
 verdict changed (a warn stays a warn).
 
 Tests: `npm test` (62) and `npm run smoke:quick` pass.
+
+## 2026-12-14 — WARP's "not used" says so in Chinese (#184)
+
+A zh-TW visitor read the WARP verdict 「沒用」 as "useless" — a judgement of the feature — rather than "not in use",
+and reported the check as wrong. The reading was right: the same-domain `/cdn-cgi/trace` said `warp=off`. zh-CN and
+zh-TW now say 「没在用」/「沒在用」; the other eight languages already said "Not used" / 「未使用」 / 未使用 and are
+unchanged. The level (`info`), the logic and the tip stay as they were.
+
+Tests: `npm test` (62) and `npm run smoke:quick` pass.
