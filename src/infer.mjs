@@ -475,6 +475,11 @@ export function idLies({ name, ios, vendor, productSub }) {
 // "+08:00" from a UTC offset in minutes
 export const offTxt = m => (m < 0 ? "−" : "+") + String(Math.floor(Math.abs(m) / 60)).padStart(2, "0") + ":" + String(Math.abs(m) % 60).padStart(2, "0");
 
+// The iOS / iPadOS major version from the text this page parsed ("iOS 27.2", "iPadOS 18.1"), 0 for anything else.
+// Used by the protocol checks: on iOS every browser connects with Apple's TLS, so what it offers goes by the iOS
+// version, not by the app's own version number.
+export const iosOf = os => +((/^(iOS|iPadOS) (\d+)/.exec(os || "") || [])[2]) || 0;
+
 // The connection's protocols, from this site's /cdn-cgi/trace and the request itself. Each is [level, key, vars] like
 // a check, or null while its inputs are still coming in. They say how the connection is made, not who you are, so
 // they don't count among the things that give you away.
@@ -644,7 +649,7 @@ export const engineOff = (claimed, r) => {
 // What a site makes of the machine: the newest stable major versions this table knows (update monthly, AGENTS.md).
 // A browser newer than its entry is unknown, not "latest": the table cannot see releases after it was written, and
 // the old four-week extrapolation called current browsers behind. An older one is at least that many behind.
-export const LATEST = { Chrome: 157, Edge: 157, Firefox: 159 };
+export const LATEST = { Chrome: 160, Edge: 159, Firefox: 162 };
 export function freshOf(P = {}) {
   const m = /^(Chrome|Edge|Firefox) (\d+)/.exec(P.browser || "");
   if (!m) return null;

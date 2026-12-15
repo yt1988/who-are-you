@@ -1,7 +1,7 @@
 // What the readings are taken to mean: system and browser, graphics card, keyboard, network, nationality, checks.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { macOf, v6Type, tunnelOf, langCC, nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, netOf, sysLangs, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, discreteGpu, isRelayIp, rfpClock, isIntegratedGpu, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, inChina, platformOff, glVendorOff, idLies, armSay, armGpu, keystrokeStats } from "../src/infer.mjs";
+import { macOf, v6Type, tunnelOf, iosOf, langCC, nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, netOf, sysLangs, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, discreteGpu, isRelayIp, rfpClock, isIntegratedGpu, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, inChina, platformOff, glVendorOff, idLies, armSay, armGpu, keystrokeStats } from "../src/infer.mjs";
 import { cleanSeen, rarity, durOf } from "../src/traits.mjs";
 import { kindOf, endpoints, readAnchors, VERSION as EGRESS_VERSION } from "../src/egress.js";
 import { regionName, flagCode } from "../src/regions.mjs";
@@ -259,10 +259,10 @@ test("disguise checks", () => {
   assert.equal(rigOf({ kind: "mac", gpu: "Apple M1 Pro", hz: 120, gs: 1 }), "rg_soft");
   // Freshness is a lower bound against the newest version on record, never an extrapolated "current"; a version
   // newer than the record has no verdict ("unknown"), which is the exit the audit asked for.
-  assert.equal(freshOf({ browser: "Chrome 158" }), null);
-  assert.equal(freshOf({ browser: "Chrome 157" }), 0);
-  assert.equal(freshOf({ browser: "Chrome 153" }), 4);
-  assert.equal(freshOf({ browser: "Firefox 160" }), null);
+  assert.equal(freshOf({ browser: "Chrome 161" }), null);
+  assert.equal(freshOf({ browser: "Chrome 160" }), 0);
+  assert.equal(freshOf({ browser: "Chrome 156" }), 4);
+  assert.equal(freshOf({ browser: "Firefox 163" }), null);
   assert.equal(freshOf({ browser: "Safari 26" }), null);
   assert.equal(platformOff("Win32", "Windows 11"), false);
   assert.equal(platformOff("MacIntel", "Windows 11"), true);
@@ -320,6 +320,10 @@ test("disguise checks", () => {
   assert.equal(flagCode("TW"), "cn");
   assert.equal(flagCode("HK"), "hk");
   // iOS: Chrome there connects with Apple's TLS, classical before iOS 26
+  assert.equal(iosOf("iOS 27.2"), 27);
+  assert.equal(iosOf("iPadOS 18.1"), 18);
+  assert.equal(iosOf("macOS 27.3"), 0);
+  assert.equal(iosOf(""), 0);
   assert.equal(protocols({ br: { name: "Chrome", v: "156" }, kex: "X25519", ios: 18 }).pq[0], "info");
   assert.equal(protocols({ br: { name: "Chrome", v: "156" }, kex: "X25519", ios: 26 }).pq[0], "warn");
   assert.equal(protocols({ br: { name: "Chrome", v: "156" }, kex: "X25519" }).pq[0], "warn");

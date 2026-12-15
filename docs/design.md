@@ -956,3 +956,34 @@ zh-TW now say 「没在用」/「沒在用」; the other eight languages already
 unchanged. The level (`info`), the logic and the tip stay as they were.
 
 Tests: `npm test` (62) and `npm run smoke:quick` pass.
+
+## 2026-12-15 — iOS protocol version, split wording, freshness table, abroad wording, fingerprint link
+
+Five fixes from a maintainer review, all in copy or small logic, plus one stale count in the Chinese README:
+
+- **iOS protocol version.** `src/app.js` read the iOS version with `/^(iOS|iPadOS) (d+)/`, where `d+` is the letter d,
+  so it always returned 0; `protocols()` then used the app's own version as if it were the iOS version and treated
+  iOS browsers as Safari-less. Extracted `iosOf()` in `src/infer.mjs` (the real `\d+`), unit tested. On iOS 26+ a
+  classical key exchange now reads as `c_pq_mitm` for the right reason, not as "old browser".
+- **Split-routing sentence.** `c_split_warn` used the exit row labels as its subjects, and in Chinese the labels ended
+  in 「看到的」, so the sentence read 「中国大陆的站点看到的和其他国家的 IP 服务看到的看到的出口不同」 (「看到的」 twice;
+  English had "Seen by… and Seen by… see different exits"). The five exit labels are now noun phrases without
+  「看到的」/ "Seen by" (the row label still says what was seen; only the split sentence borrows it), and the en/es/fr/de/pt
+  templates became `Different exits: {a} / {b}`; zh/zh-TW/ja/ko/ru keep their sentence and read correctly.
+- **Freshness table.** `LATEST` was Chrome 157 / Edge 157 / Firefox 159; on 2026-12-15 the current stable versions are
+  Chrome 160 (Dec 8), Edge 159, Firefox 162 (Dec 8), checked against ChromiumDash, Microsoft's Edge Updates API and
+  endoflife.date. A visitor on Chrome 158–160 got "unknown" instead of a useful freshness answer. Tests updated to the
+  new table (`freshOf` is a lower bound against the newest version on record, never an extrapolation).
+- **Language-abroad wording.** `c_lang_abroad` (the `tz ok + dns ok + language elsewhere` case, a large share of the
+  `lang` rows) now says what it is: a student, an expat or a long-term resident; not a contradiction, only what gives
+  you away if you want to pass as a local. Ten languages.
+- **Fingerprint row's next step.** `GO` gains `fp: "fp"`: a `fp` warn/bad row shows the 「指纹检测」 / "Fingerprint test"
+  link beside 「怎么改」, pointing at the page's own `/fingerprint/` topic in the current language; the twelve other
+  checks' links are unchanged. Ten languages have the `go_fp` label.
+- **README.zh-CN.md** said 134 sniffers; the page and `SNIFFERS.length` are 136.
+
+The `rtt` check and its wording were left as they are (the maintainer considers the browser-vs-Cloudflare round-trip
+difference a real proxy signal; not tuned in this pass). The home-page hierarchy rework and the `tune` ten-language
+rollout were prototyped separately for the owner and are not changed here.
+
+Tests: `npm test` (62) and `npm run smoke:quick` pass.

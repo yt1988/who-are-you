@@ -7,7 +7,7 @@ import { GROUPS, SNIFFERS, BLANKS, CHECKS, PROTO, COUNTED, TODO_SK } from "./sni
 import { TRAITS, rarity, MIN_TOTAL, durOf, STUCK_MS } from "./traits.mjs";
 import { TW, flagCode } from "./regions.mjs";
 import { encode, decode, linkPath, parsePath } from "./share.mjs";
-import { nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, tzCC, inChina, langCC, sysLangs, SYS_FONT_LIST, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, isIntegratedGpu, discreteGpu, isRelayIp, rfpClock, idLies, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, platformOff, glVendorOff, armSay, armGpu, tunnelOf, macOf, v6Type, keystrokeStats } from "./infer.mjs";
+import { nationality, device, browser, iosOf, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, tzCC, inChina, langCC, sysLangs, SYS_FONT_LIST, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, isIntegratedGpu, discreteGpu, isRelayIp, rfpClock, idLies, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, platformOff, glVendorOff, armSay, armGpu, tunnelOf, macOf, v6Type, keystrokeStats } from "./infer.mjs";
 import { wasmProbe, WASM_FEATURES } from "./wasm.mjs";
 import { TZ_CC, readAnchors } from "./egress.js";
 import { appleModel, pcKind, bucket, batteryReading } from "./models.mjs";
@@ -2590,7 +2590,7 @@ import { exifOf } from "./exif.mjs";
       const go = r.querySelector(".ck-go");
       if (go) {
         // only when the check gives you away
-        const href = id === "dns" ? DNSTEST && inLang(DNSTEST) : id === "dc" ? ipqsOf(R && R.srv && R.srv.ip) : EGRESS && inLang(EGRESS);
+        const href = id === "fp" ? (D.base && D.base[LANG] ? D.base[LANG] + "fingerprint/" : "") : id === "dns" ? DNSTEST && inLang(DNSTEST) : id === "dc" ? ipqsOf(R && R.srv && R.srv.ip) : EGRESS && inLang(EGRESS);
         go.hidden = !href || (lv !== "bad" && lv !== "warn"); if (href) go.href = href;
       }
       actsVoid(r);
@@ -2955,7 +2955,7 @@ import { exifOf } from "./exif.mjs";
     if (res.dc === null && R.srv && !c.asn) res.dc = ["info", "c_na", {}];
     const tr = R.tr || {};
     Object.assign(res, protocols({ http: R.http && R.h3done ? [c.httpProtocol, ...R.http].filter(Boolean) : null, rtc: R.rtc, br: R.br,
-      sni: tr.sni, kex: tr.kex, warp: tr.warp, gateway: tr.gateway, ios: +((/^(iOS|iPadOS) (d+)/.exec((R.dev && R.dev.os) || "") || [])[2]) || 0 }));
+      sni: tr.sni, kex: tr.kex, warp: tr.warp, gateway: tr.gateway, ios: iosOf(R.dev && R.dev.os) }));
     // at the end, a protocol nothing could be read for (no trace: blocked, or not behind Cloudflare) says so
     if (final) for (const id of [...CHECKS, ...PROTO]) if (!res[id]) res[id] = ["info", "c_na", {}];
     R.ck = res;

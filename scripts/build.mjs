@@ -65,7 +65,7 @@ const BUILD_ONLY = new Set(["name", "seo_title", "seo_desc", "seo_kw", "og_sub",
 export const EXT = '<svg class="ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M12 10v3.5H2.5V4H6"/></svg>';
 
 // the checks another 1ms.dog tool looks into deeper; the page links there when the host announces that tool
-export const GO = { dns: "dns", split: "egress", webrtc: "egress", dc: "ipqs" };
+export const GO = { dns: "dns", split: "egress", webrtc: "egress", dc: "ipqs", fp: "fp" };
 
 // the paragraph: one line per theme (where from, device, network, habits), a placeholder for every blank, each once
 export function storyHtml(s, lang) {
