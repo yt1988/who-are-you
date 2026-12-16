@@ -161,6 +161,9 @@ export async function build({ check = false } = {}) {
         // optional a font that is late is never swapped in, and a font that arrives in time is used from the start —
         // either way the text does not reflow when it lands
         ...["geist-latin", ...(lang === "ru" ? ["geist-cyrillic"] : []), "geist-mono-latin"].map(f => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`),
+        // the city table the first sentence reads (ja/ko/zh-CN/zh-TW/ru pages): fetched while the page's scripts are
+        // still downloading, and the fetch() in src/app.js reuses it; only on the main page, which has the sentence
+        ...(!page && ["ja", "ko", "zh-CN", "zh-TW", "ru"].includes(lang) ? [`<link rel="preload" href="/assets/city/${lang.toLowerCase()}.json" as="fetch" crossorigin="anonymous">`] : []),
         `<link rel="canonical" href="${url}">`, alts,
         `<link rel="icon" href="/favicon.ico" sizes="any">`, `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">`, `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
         `<meta property="og:type" content="website">`, `<meta property="og:site_name" content="1ms.dog">`,

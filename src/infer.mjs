@@ -72,6 +72,19 @@ export function nationality({ langs = [], tz, ipcc, sys, ios }) {
   return ipcc ? { cc: ipcc, from: ["geo"] } : null;
 }
 
+// Whether the system's own language readings (fonts, voices, keyboard layout) can change the nationality guess at
+// all: only on Windows (elsewhere sysLangs returns false) and only for a browser left in English with no other
+// language further down the list (nationality() has already decided before it consults `sys` in every other case).
+// The paragraph uses this to know whether the first sentence must wait for the keyboard and voice readings at all.
+export const sysMatters = ({ langs = [], os = "" } = {}) => {
+  if (os !== "Windows") return false;
+  const english = l => /^en\b/i.test(l || "");
+  const first = langs[0] || "";
+  const plainEn = english(first);
+  if (langCC(first) && !plainEn) return false;
+  return !langs.slice(1).some(l => !english(l) && langCC(l));
+};
+
 // Operating system, browser and kind of device. Client hints (Chromium) are precise; the user agent string is the
 // fallback (Safari and Firefox), where macOS is frozen at 10.15 and Windows at 10.
 export function device(ua = "", hi = {}, touch = 0) {

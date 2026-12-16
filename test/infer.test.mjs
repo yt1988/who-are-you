@@ -1,7 +1,7 @@
 // What the readings are taken to mean: system and browser, graphics card, keyboard, network, nationality, checks.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { macOf, v6Type, tunnelOf, iosOf, langCC, nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, netOf, sysLangs, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, discreteGpu, isRelayIp, rfpClock, isIntegratedGpu, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, inChina, platformOff, glVendorOff, idLies, armSay, armGpu, keystrokeStats } from "../src/infer.mjs";
+import { macOf, v6Type, tunnelOf, iosOf, sysMatters, langCC, nationality, device, browser, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, netOf, sysLangs, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, discreteGpu, isRelayIp, rfpClock, isIntegratedGpu, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, inChina, platformOff, glVendorOff, idLies, armSay, armGpu, keystrokeStats } from "../src/infer.mjs";
 import { cleanSeen, rarity, durOf } from "../src/traits.mjs";
 import { kindOf, endpoints, readAnchors, VERSION as EGRESS_VERSION } from "../src/egress.js";
 import { regionName, flagCode } from "../src/regions.mjs";
@@ -324,6 +324,14 @@ test("disguise checks", () => {
   assert.equal(iosOf("iPadOS 18.1"), 18);
   assert.equal(iosOf("macOS 27.3"), 0);
   assert.equal(iosOf(""), 0);
+  // #187: whether the system-language readings (fonts, voices, keyboard) can change the nationality guess at all.
+  // Only on Windows in plain English with no other language further down the list; everywhere else they cannot.
+  assert.equal(sysMatters({ langs: ["en-US", "en"], os: "Windows" }), true);
+  assert.equal(sysMatters({ langs: ["zh-CN", "zh"], os: "Windows" }), false);
+  assert.equal(sysMatters({ langs: ["ja-JP", "en-US"], os: "Windows" }), false);
+  assert.equal(sysMatters({ langs: ["en-US", "zh-CN"], os: "Windows" }), false);
+  assert.equal(sysMatters({ langs: ["en-US"], os: "macOS" }), false);
+  assert.equal(sysMatters({ langs: ["en-US"], os: "Windows" }), true);
   assert.equal(protocols({ br: { name: "Chrome", v: "156" }, kex: "X25519", ios: 18 }).pq[0], "info");
   assert.equal(protocols({ br: { name: "Chrome", v: "156" }, kex: "X25519", ios: 26 }).pq[0], "warn");
   assert.equal(protocols({ br: { name: "Chrome", v: "156" }, kex: "X25519" }).pq[0], "warn");

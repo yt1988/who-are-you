@@ -51,32 +51,55 @@ test("final and shared intro reuse the same templates, preserving privacy and RF
 });
 
 function deferred() { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; }
-test("nationality waits for all four reused dependencies and ignores stale generations", async () => {
+test("nationality waits for the address and the device, and for the system languages only where they can matter", async () => {
   const begin = app.indexOf("    const intro = keys =>");
   const line = app.slice(begin, app.indexOf("\n", begin));
   const start = app.indexOf("    const introCity =");
   const end = app.indexOf("    await Promise.all([srv, hw", start);
-  for (const topic of [false, true]) {
+  // A Chinese-language browser on any OS: the system-language readings cannot move the guess, so the first sentence
+  // does not wait for keyboard or voices (their own rows still fill when they answer; each is capped at LAYOUT_WAIT).
+  {
     const srv = deferred(), hw = deferred(), kbd = deferred(), voices = deferred(), calls = [];
-    const context = { NEED: topic ? new Set() : null, g: 1, gen: 1, srv: srv.promise, hw: hw.promise,
-      tasks: new Map([["kbd", kbd.promise], ["voices", voices.promise]]),
+    const context = { NEED: null, g: 1, gen: 1, srv: srv.promise, srvMe: srv.promise, citiesP: Promise.resolve(), hw: hw.promise, R: { langs: ["zh-CN", "zh"], dev: { os: "macOS" } },
+      tasks: new Map([["kbd", kbd.promise], ["voices", voices.promise]]), sysOf: () => ({ cc: ["CN"], from: ["fonts"], parts: [] }),
+      sysMatters: ({ langs, os }) => os === "Windows" && /^en\b/i.test(langs[0] || ""),
+      portrait: () => ({}), paintIntro: (p, keys) => calls.push([...keys]), schedulePortrait: () => calls.push(["fill"]), Promise };
+    vm.createContext(context);
+    vm.runInContext(line + "\n" + app.slice(start, end) + "\nglobalThis.ready = Promise.all([introCity, introNat]);", context);
+    srv.resolve(); hw.resolve();
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    assert.deepEqual(calls, [["city"], ["nat"], ["fill"]]); // neither keyboard nor voices answered, and it did not wait
+    context.gen = 2;
+    voices.resolve(); kbd.resolve(); await context.ready;
+    assert.deepEqual(calls, [["city"], ["nat"], ["fill"]]); // a callback from the old run cannot paint into the new one
+  }
+  // Plain English on Windows: the system languages can be the deciding witness, so the first sentence waits for
+  // keyboard and voices (both capped in the page at LAYOUT_WAIT, so the wait cannot run on).
+  {
+    const srv = deferred(), hw = deferred(), kbd = deferred(), voices = deferred(), calls = [];
+    const context = { NEED: null, g: 1, gen: 1, srv: srv.promise, srvMe: srv.promise, citiesP: Promise.resolve(), hw: hw.promise, R: { langs: ["en-US", "en"], dev: { os: "Windows" } },
+      tasks: new Map([["kbd", kbd.promise], ["voices", voices.promise]]), sysOf: () => ({ cc: ["CN"], from: ["fonts", "voices"], parts: [] }),
+      sysMatters: ({ langs, os }) => os === "Windows" && /^en\b/i.test(langs[0] || ""),
       portrait: () => ({}), paintIntro: (p, keys) => calls.push([...keys]), schedulePortrait: () => calls.push(["fill"]), Promise };
     vm.createContext(context);
     vm.runInContext(line + "\n" + app.slice(start, end) + "\nglobalThis.ready = Promise.all([introCity, introNat]);", context);
     srv.resolve(); hw.resolve(); kbd.resolve();
-    await Promise.resolve(); await Promise.resolve();
-    assert.deepEqual(calls, topic ? [] : [["city"]]); // voices is not ready; never guess nationality early
-    context.gen = 2;
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    assert.deepEqual(calls, [["city"]]); // voices is still pending: never guess nationality before the system readings
     voices.resolve(); await context.ready;
-    assert.deepEqual(calls, topic ? [] : [["city"]]); // a callback from the old run cannot replace the new skeleton
+    await Promise.resolve();
+    assert.deepEqual(calls, [["city"], ["nat"], ["fill"]]);
+    assert.deepEqual(context.R.natSys, { cc: ["CN"], from: ["fonts", "voices"], parts: [] });
   }
-  const srv = deferred(), hw = deferred(), kbd = deferred(), voices = deferred(), calls = [];
-  const context = { NEED: null, g: 1, gen: 1, srv: srv.promise, hw: hw.promise,
-    tasks: new Map([["kbd", kbd.promise], ["voices", voices.promise]]), portrait: () => ({}),
-    paintIntro: (p, keys) => calls.push([...keys]), schedulePortrait: () => calls.push(["fill"]), Promise };
-  vm.createContext(context);
-  vm.runInContext(line + "\n" + app.slice(start, end) + "\nglobalThis.ready = Promise.all([introCity, introNat]);", context);
-  srv.resolve(); hw.resolve(); kbd.resolve(); voices.resolve(); await context.ready;
-  // once the first paragraph is in, the rest of the paragraph may fill as its readings land
-  assert.deepEqual(calls, [["city"], ["nat"], ["fill"]]);
+  // A stale generation from an earlier run cannot replace the new skeleton: no intro paint, no fill, no natSys.
+  {
+    const srv = deferred(), hw = deferred(), calls = [];
+    const context = { NEED: null, g: 1, gen: 1, srv: srv.promise, srvMe: srv.promise, citiesP: Promise.resolve(), hw: hw.promise, R: { langs: ["zh-CN"], dev: { os: "macOS" } },
+      tasks: new Map(), sysOf: () => ({}), sysMatters: () => false,
+      portrait: () => ({}), paintIntro: (p, keys) => calls.push([...keys]), schedulePortrait: () => calls.push(["fill"]), Promise };
+    vm.createContext(context);
+    vm.runInContext(line + "\n" + app.slice(start, end) + "\nglobalThis.ready = Promise.all([introCity, introNat]);", context);
+    context.gen = 2; srv.resolve(); hw.resolve(); await context.ready;
+    assert.deepEqual(calls, []);
+  }
 });

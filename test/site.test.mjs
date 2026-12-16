@@ -160,6 +160,18 @@ test("the script parses on the browsers an in-app browser still runs", async () 
   assert.match(await read("public/assets/" + help), /^window\.L1MS_HELP=/, "the questions are a classic script");
 });
 
+// #187: the first sentence's city table is preloaded while the page's scripts are still downloading; only the
+// pages that read one (ja/ko/zh-CN/zh-TW/ru) and only on the main page (topic pages have no portrait)
+test("the city table is preloaded on the pages that read it", async () => {
+  for (const [lang, slug] of LANGS) {
+    const h = await page(slug), link = new RegExp(`<link rel="preload" href="/assets/city/${lang.toLowerCase()}\\.json" as="fetch" crossorigin="anonymous">`).test(h);
+    if (["ja", "ko", "zh-CN", "zh-TW", "ru"].includes(lang)) assert.ok(link, lang + ": city table not preloaded");
+    else assert.ok(!/rel="preload" href="\/assets\/city\//.test(h), lang + ": no city table to preload");
+  }
+  const topic = await read("public/zh-cn/fingerprint/index.html");
+  assert.ok(!/rel="preload" href="\/assets\/city\//.test(topic), "a topic page has no portrait to preload for");
+});
+
 test("a browser too old to parse the page says so instead of showing nothing", async () => {
   const build = await read("scripts/build.mjs");
   assert.match(build, /data-old/, "the pre-paint snippet sets data-old");

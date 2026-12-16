@@ -240,7 +240,8 @@ console.log("next steps: expand and click counted");
 }
 
 // Intro fields settle independently of a deliberately slow, unrelated sniffer.
-// Voices must still block nationality; returnVisit must run only once per completed measurement.
+// Voices must not block nationality where they cannot change it (a browser not in plain English on Windows: #187);
+// returnVisit must run only once per completed measurement.
 console.log("progressive intro");
 {
   const { page, errors } = await open(`${base}/?lang=en`, () => {
@@ -252,17 +253,18 @@ console.log("progressive intro");
     Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
       getVoices: () => ready ? [{ localService: true, lang: "ja-JP" }] : [],
       addEventListener: (event, fn) => { if (event === "voiceschanged") changed = fn; },
+      removeEventListener: () => {},
     } });
     window.__releaseVoices = () => { ready = true; if (changed) changed(); };
     window.msOpenReport = () => {};   // a stand-in for the shell's dialog: the entries must still wait for a result
   });
-  await page.waitForFunction(() => window.__releaseBattery && !document.querySelector('.bl[data-b="lang"]').classList.contains("wait"), { timeout: 5000 });
-  const early = await page.evaluate(() => ({ natWait: document.querySelector('.bl[data-b="nat"]').classList.contains("wait"),
-    shareDisabled: document.querySelector("#share").disabled, writes: window.__lastWrites,
+  // voices never fired and the battery is still pending, yet the address, city and nationality are in: the first
+  // sentence no longer waits for the voice list
+  await page.waitForFunction(() => !document.querySelector('.bl[data-b="nat"]').classList.contains("wait") && !document.querySelector('.bl[data-b="city"]').classList.contains("wait"), { timeout: 5000 }).catch(() => fail("intro", "nationality waited for voices on a browser where they cannot change it"));
+  const early = await page.evaluate(() => ({ shareDisabled: document.querySelector("#share").disabled, writes: window.__lastWrites,
     reportHidden: document.querySelector("#rpRead").hidden && document.querySelector("#rpCheck").hidden }));
-  if (!early.natWait || !early.shareDisabled || early.writes || !early.reportHidden) fail("intro", "nationality, finalization or the report entry happened before its dependencies");
+  if (!early.shareDisabled || early.writes || !early.reportHidden) fail("intro", "finalization or the report entry happened before the result was complete");
   await page.evaluate(() => window.__releaseVoices());
-  await page.waitForFunction(() => !document.querySelector('.bl[data-b="nat"]').classList.contains("wait") && !document.querySelector('.bl[data-b="city"]').classList.contains("wait"), { timeout: 5000 });
   const partial = await page.evaluate(() => ({ intro: [...document.querySelectorAll('#story p:first-child .bl')].map(x => x.textContent),
     batteryWait: document.querySelector('.pr[data-s="battery"]').classList.contains("wait"), shareDisabled: document.querySelector("#share").disabled, writes: window.__lastWrites }));
   if (!partial.batteryWait || !partial.shareDisabled || partial.writes) fail("intro", "a slow unrelated sniffer did not keep the final result pending");

@@ -987,3 +987,40 @@ difference a real proxy signal; not tuned in this pass). The home-page hierarchy
 rollout were prototyped separately for the owner and are not changed here.
 
 Tests: `npm test` (62) and `npm run smoke:quick` pass.
+
+## 2026-12-16 — the first sentence of the portrait no longer waits for voices or the keyboard (#187)
+
+The snapshot's inspection (#187 item 2): `#story` is the LCP element in 85–91% of visits, but the first real
+sentence only came after `introNat = Promise.all([srv, hw, kbd, voices])` resolved, and under 400 ms RTT / 400 kbps /
+4× CPU the blank placeholders sat there for 12.9 s (my local reproduction with gzip: first real text ~7.4 s with
+voices/keyboard never answering — the `voiceschanged` wait and `getLayoutMap` each burned their 1.5 s cap).
+
+What changed:
+
+- **The first sentence's lock.** `introNat` waits for `srvMe` (the `/api/me` answer, signalled by `server(notify)` the
+  moment `R.srv` is set, before the slower rows below it are drawn) and `hw` (the device). It waits for keyboard and
+  voices only where they can change the nationality guess at all: plain English on Windows (`sysMatters` in
+  `src/infer.mjs`, unit tested). Everywhere else — including Chinese, Japanese, Russian and any non-Windows OS — the
+  system-language readings are no longer on its path; the first sentence fills as soon as the address and the device
+  are in. Their own rows keep filling when they answer.
+- **A settled nationality is kept.** When the system readings are consulted, the result is stored in `R.natSys` and
+  `portrait()` reads that instead of recomputing `sysOf()`; the final pass therefore cannot rewrite what the first
+  sentence already said when the rows answer later.
+- **500 ms caps instead of 1500 ms.** `keyboard()` and `voices()` each stop waiting after 500 ms and mark their row
+  unknown ("this browser doesn't say") rather than holding the row for 1.5 s; an empty answer without a timeout still
+  reads as before ("none"). The `voiceschanged` listener is removed on settle so a late event cannot double-resolve.
+- **The city table is preloaded.** On the five pages that localize city names (ja, ko, zh-CN, zh-TW, ru) the main page's
+  `<head>` preloads `/assets/city/<lang>.json` as `as="fetch" crossorigin="anonymous"`, which the page's own fetch
+  reuses (verified in Chromium); the fetch no longer waits for the bundle to download before starting.
+- `latency()` (the round-trip check) is anchored on `srvMe` too, so the rows drawn after the `/api/me` answer cannot
+  delay it.
+
+Measured under the same throttling (400 ms RTT / 400 kbps / 4× CPU, gzip, local mirror of the build): with voices and
+keyboard never answering, the first real text (`nat`) landed at ~6.61 s on both phone 390 and desktop 1280, against
+~7.36 s for the HEAD build — the 1.5 s cap and the 750 ms wait are gone from the path. Without the artificial hang the
+first real text is at the same point as before (~6.6 s), the pace now set by the bundle download and `/api/me` alone.
+This is a local A/B; production LCP p75 for `#story>p` is the metric to confirm it (a 48 h read after deployment, per
+the site's lesson on local throttled tests).
+
+Tests: `npm test` (63; new `sysMatters` cases and the city-preload page test, rewritten intro test for the relaxed
+lock), `npm run smoke` and `npm run touch -- en` pass.

@@ -7,7 +7,7 @@ import { GROUPS, SNIFFERS, BLANKS, CHECKS, PROTO, COUNTED, TODO_SK } from "./sni
 import { TRAITS, rarity, MIN_TOTAL, durOf, STUCK_MS } from "./traits.mjs";
 import { TW, flagCode } from "./regions.mjs";
 import { encode, decode, linkPath, parsePath } from "./share.mjs";
-import { nationality, device, browser, iosOf, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, tzCC, inChina, langCC, sysLangs, SYS_FONT_LIST, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, isIntegratedGpu, discreteGpu, isRelayIp, rfpClock, idLies, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, platformOff, glVendorOff, armSay, armGpu, tunnelOf, macOf, v6Type, keystrokeStats } from "./infer.mjs";
+import { nationality, device, browser, iosOf, sysMatters, gpuName, gpuOS, kbdLayout, isDataCenter, netKind, fontHints, checks, giveaways, protocols, offTxt, splitOf, tzCC, inChina, langCC, sysLangs, SYS_FONT_LIST, grade, physicalScreen, isSoftGpu, vmOf, looksLikeAddress, isIntegratedGpu, discreteGpu, isRelayIp, rfpClock, idLies, FEATURES, engineRange, engineOff, rigOf, freshOf, isPublicDns, platformOff, glVendorOff, armSay, armGpu, tunnelOf, macOf, v6Type, keystrokeStats } from "./infer.mjs";
 import { wasmProbe, WASM_FEATURES } from "./wasm.mjs";
 import { TZ_CC, readAnchors } from "./egress.js";
 import { appleModel, pcKind, bucket, batteryReading } from "./models.mjs";
@@ -277,16 +277,19 @@ import { exifOf } from "./exif.mjs";
   let R;   // this run's readings
 
   // what the server saw: the address, Cloudflare's data for it, TLS, the headers, the clock
-  async function server() {
+  // notify (optional): called as soon as /api/me's answer is in R.srv, before the rest of the rows are drawn — the
+  // first sentence of the portrait depends on it and not on the slower rows below it
+  async function server(notify) {
     const ids = ["ip", "geo", "coords", "isp", "tzip", "ptr", "edge", "proto", "tlsfp", "clock", "h_ua", "h_lang", "h_chua", "h_plat", "h_enc", "h_acc", "h_dnt"];
     let j, t0, t1;
     try {
       t0 = Date.now();
       const r = await fetch("/api/me", { cache: "no-store", signal: AbortSignal.timeout(8000) });
       j = await r.json(); t1 = Date.now();
-    } catch (e) { for (const id of ids) na(id, "v_fail"); R.srv = {}; return; }
+    } catch (e) { for (const id of ids) na(id, "v_fail"); R.srv = {}; if (notify) notify(); return; }
     const c = j.cf || {}, h = j.h || {};
     R.srv = j;
+    if (notify) notify();
     // a visitor in China gets the second measuring point (TX.SHA); make its place before the probes answer
     if (PROBE && inChina(c.country, R.tz)) { const p2 = $("#probe2"); if (p2) p2.hidden = false; }
     row("ip", flagged(null, j.ip + " · IPv" + j.v, ipqsOf(j.ip)));
@@ -402,9 +405,16 @@ import { exifOf } from "./exif.mjs";
     if (fmt) txt("fmt", fmt); else na("fmt");
   }
 
+  // A browser that never names a layout (getLayoutMap never answers) or a voice list that never arrives is marked
+  // unknown after 500 ms rather than holding the row for 1.5 s (#187). The first paragraph waits at most this long
+  // for them, and only where they could change its nationality guess (see sysMatters in src/infer.mjs).
+  const LAYOUT_WAIT = 500;
   async function keyboard() {
     if (!navigator.keyboard || typeof navigator.keyboard.getLayoutMap !== "function") return na("kbd");
-    const map = await within(navigator.keyboard.getLayoutMap(), 1500, null);
+    const NEVER = {};
+    let map;
+    try { map = await within(navigator.keyboard.getLayoutMap().catch(() => null), LAYOUT_WAIT, NEVER); } catch (e) { map = null; }
+    if (map === NEVER) return na("kbd", "v_unknown");
     const k = kbdLayout(map);
     R.kbd = k;
     if (k) txt("kbd", k); else na("kbd");
@@ -412,8 +422,22 @@ import { exifOf } from "./exif.mjs";
 
   async function voices() {
     if (!window.speechSynthesis || typeof speechSynthesis.getVoices !== "function") return na("voices");
-    let v = speechSynthesis.getVoices();
-    if (!v.length) v = await within(new Promise(r => speechSynthesis.addEventListener("voiceschanged", () => r(speechSynthesis.getVoices()), { once: true })), 1500, []);
+    let v = speechSynthesis.getVoices(), late = false;
+    if (!v.length) {
+      v = await new Promise(resolve => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try { speechSynthesis.removeEventListener("voiceschanged", done); } catch (e) {}
+          resolve(speechSynthesis.getVoices() || []);
+        };
+        const timer = setTimeout(() => { late = true; done(); }, LAYOUT_WAIT);
+        try { speechSynthesis.addEventListener("voiceschanged", done, { once: true }); } catch (e) {}
+      });
+    }
+    if (late && !v.length) return na("voices", "v_unknown");
     if (!v.length) return na("voices", "v_none");
     R.voices = v.filter(x => x.localService).map(x => x.lang || "");
     const langs = [...new Set(v.map(x => (x.lang || "").split(/[-_]/)[0]).filter(Boolean))];
@@ -1983,7 +2007,7 @@ import { exifOf } from "./exif.mjs";
   }
   function portrait() {
     const c = (R.srv && R.srv.cf) || {}, d = R.dev || {};
-    const nat = nationality({ langs: R.langs, tz: rfp() ? null : R.tz, ipcc: c.country, sys: sysOf() || undefined, ios: !!(R.dev && /^(iOS|iPadOS)/.test(R.dev.os || "")) });
+    const nat = nationality({ langs: R.langs, tz: rfp() ? null : R.tz, ipcc: c.country, sys: R.natSys, ios: !!(R.dev && /^(iOS|iPadOS)/.test(R.dev.os || "")) });
     const ex = allExits(), split = ex && splitOf(ex);
     return { v: 1, nat: nat ? nat.cc : null, natFrom: nat ? nat.from : null, cc: c.country || null, city: c.city || null, langs: R.langs || [],
       tz: R.tz || null, rf: rfp() || undefined, h12: !!R.h12, os: R.osTxt || null, kind: d.kind || null, model: d.model || null, lt: R.laptop || undefined, browser: R.browser || null,
@@ -3200,12 +3224,13 @@ import { exifOf } from "./exif.mjs";
     const rtc = on("webrtc") ? webrtc().then(() => g === gen && judge(false)) : null;
     const h3 = on("http3") ? http3().then(() => { R.h3done = true; }) : null;
     // the page's own request, and the probes that ask other sites who you are
-    const srv = on("server") ? server() : Promise.resolve();
+    let srvHere; const srvMe = new Promise(r => { srvHere = r; });
+    const srv = on("server") ? server(srvHere) : (srvHere(), Promise.resolve());
     R.srvP = srv;
     const probes = [on("stack") && guard("stack", stack), on("exits") && guard(EXITS.map(([id]) => id), exits),
       on("dns") && guard("dns", () => dnsResolver().catch(e => { R.dnsCC = null; throw e; }))].filter(Boolean);
-    // the round trip, measured once the connection is open
-    const lat = on("rtt") ? srv.then(latency).then(() => { R.latDone = true; }) : null;
+    // the round trip, measured once /api/me's answer is in (the rows it also draws can be slower than the answer)
+    const lat = on("rtt") ? srvMe.then(latency).then(() => { R.latDone = true; }) : null;
     // Embedded, a run with no answer from this site's server, or none from any other site (an ad blocker drops the
     // probes all together, at once), has nothing to report: say so as soon as that's clear, not when the slowest
     // sniffer gives up
@@ -3224,13 +3249,25 @@ import { exifOf } from "./exif.mjs";
     const hw = guard(["os", "browser", "arch", "screen", "cpu", "mem", "touch", "conn"], hardware);
     const tasks = new Map(S.filter(([k]) => on(k) && !(EMBED && (k === "traces" || k === "etag")))
       .map(([k, ids, f]) => [k, guard(ids, f)]));
-    // City waits for localized city names; nationality also needs system languages and the device OS.
+    // City waits for localized city names; nationality needs the address and the device (its OS decides whether the
+    // system-language readings matter at all, and the iOS language rule). System languages (keyboard, voices) are
+    // consulted only when the browser is left in plain English on Windows: only there can they change the country.
+    // Each is capped at LAYOUT_WAIT (see keyboard/voices), so a missing voiceschanged cannot hold the first sentence
+    // for seconds; if they haven't answered, the nationality guess settles without them. Their own rows keep filling
+    // when they do answer, and the settled nationality is kept (R.natSys) so the final pass never rewrites it.
     // Reuse each measurement promise: progressive rendering must never launch a second measurement.
-    const introCity = !NEED ? srv.then(() => intro(["city"])) : null;
-    const introNat = !NEED ? Promise.all([srv, hw, tasks.get("kbd"), tasks.get("voices")])
-      .then(() => intro(["nat"])) : null;
-    // The rest of the paragraph may start filling once the first one is in: its nationality rests on the system
-    // languages, and a partial pass before them would be a guess that changes under the reader
+    const introCity = !NEED ? Promise.all([srvMe, citiesP]).then(() => intro(["city"])) : null;
+    const introNat = !NEED ? Promise.all([srvMe, hw]).then(() => {
+      if (g !== gen) return;
+      // the system-language readings can only move the guess on Windows in plain English; elsewhere the first
+      // sentence does not wait for them (each is capped at LAYOUT_WAIT anyway)
+      if (!sysMatters({ langs: R.langs || [], os: (R.dev && R.dev.os) || "" })) return intro(["nat"]);
+      return Promise.all([tasks.get("kbd") || Promise.resolve(), tasks.get("voices") || Promise.resolve()])
+        .then(() => { if (g !== gen) return; R.natSys = sysOf(); intro(["nat"]); });
+    }) : null;
+    // The rest of the paragraph may start filling once the first one is in: its nationality rests on the address and
+    // the device (and, where it can matter, the capped system-language wait), and a partial pass before them would
+    // be a guess that changes under the reader
     if (introNat) introNat.finally(() => { if (g === gen) { introReady = true; schedulePortrait(); } });
     await Promise.all([srv, hw, ...tasks.values(), ...probes, introCity, introNat]);
     if (g !== gen) return;
