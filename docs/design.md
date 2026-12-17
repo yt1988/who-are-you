@@ -1024,3 +1024,40 @@ the site's lesson on local throttled tests).
 
 Tests: `npm test` (63; new `sysMatters` cases and the city-preload page test, rewritten intro test for the relaxed
 lock), `npm run smoke` and `npm run touch -- en` pass.
+
+## 2026-12-17 — the other domain's canvas, and CSS against JavaScript (#187 follow-up)
+
+Two readings added from the maintainer's list, after reviewing what the page already reads (the rest were duplicates,
+needed new infrastructure, or had no visitor action): cross-domain canvas randomization and CSS/JS environment
+agreement.
+
+- **Cross-domain canvas fingerprint (the `xsite` row).** The frame on `cross.1ms.one` now draws the same 280×60 canvas
+  as `canvasPrint()` twice and posts back only a small checksum of each drawing (`cvSum`, length included), never
+  the image. The page draws the same canvas twice itself and compares: both sides stable and equal → another domain
+  sees the same Canvas fingerprint; both sides stable but different → the browser randomizes the Canvas fingerprint
+  per site; two draws on the same page differing → it changes on every read (the cross-domain comparison cannot
+  say anything then). The value line carries the result after the cookie verdict, and the tooltip (`xs_cv_why`)
+  states what the two drawings compare. The portrait's `{cross}` blank treats `cv === "same"` like a surviving
+  third-party cookie: another site would know you even when third-party cookies are blocked. The frame still keeps
+  nothing and makes no request; its CSP and 30-second cookie are unchanged. Ten languages add `xs_cv_same/diff/rand`
+  and `xs_cv_why`; `s_xsite`'s method string mentions the two canvas draws. A test keeps the frame's drawing and
+  checksum markers in step with `src/app.js`'s `canvasPrint()`/`cvSum()`; the smoke test serves the real frame HTML
+  through interception and expects the row to say "same" in an ordinary headless browser.
+- **CSS media queries against JS `matchMedia` (new `tp_css` in the tampering check).** `cssEnvMismatches()` inserts
+  one hidden probe per media query (colour scheme, reduced motion, contrast, forced colors, inverted colors,
+  reduced transparency/data, pointer/hover and any-pointer/any-hover, colour gamut, dynamic range, display mode,
+  update) with a media rule setting a custom property; CSS evaluated by the engine says 1, JS `matchMedia(q).matches`
+  says true/false. A disagreement — an anti-detect tool that rewrites `matchMedia` or navigator without the CSS
+  engine — adds `tp_css` to the tampering verdict. The probe is removed before returning; nothing is shown or
+  stored. Verified with no mismatch in headless Chromium and WebKit (light, dark and reduced-motion contexts) and a
+  smoke case that flips one query and expects `st-bad` on the tampering row.
+- **Not done from the list:** multi-round DNS and ECS prefix display (the edns API only returns the resolver and
+  ECS address, no prefix length; extra sampling would add external requests for a modest hit-rate gain), IPv4/IPv6
+  independent TCP fingerprints (needs family-only hostnames/certs owned by Public; the client stack is the same),
+  HTTP cache / Service Worker / BroadcastChannel partitioning (needs a second top-level site or popup; the framed
+  domain shares this top-level site), TCP timestamp/ECN/QUIC transport parameters/TLS GREASE/session resumption
+  (probe work, mostly duplicate of JA4/QUIC JA4, weak visitor benefit), and the rest of the list's already-read
+  items (WebGPU limits, codec matrix, HDR/gamut/depth, timer precision, refresh rate, MSS/tunnel).
+
+Tests: `npm test` (64; frame canvas tests, the `sysMatters` cases from #187, key completeness across ten languages)
+and `npm run smoke:quick` (new cross-site canvas and CSS-vs-JS scenarios, all languages) pass.

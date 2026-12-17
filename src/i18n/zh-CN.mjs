@@ -222,6 +222,7 @@ export default {
 
   s_ch: "Client Hints", s_form: "设备形态", s_gamepad: "游戏手柄", s_xr: "VR / AR", s_auto: "自动化痕迹", s_idstr: "身份字符串",
   tp_id: "浏览器自称的身份和 vendor / productSub 对不上", tp_ch: "请求里的 Client Hints 和页面里读到的不一致",
+  tp_css: "CSS 媒体查询和 JS 报的环境设置对不上",
   c_bot_headless: "有无头浏览器的痕迹：这个浏览器像是脚本或 AI 在驱动", c_bot_cdp: "页面里有浏览器驱动注入的变量：这个浏览器像是脚本或 AI 在驱动",
   arch_32: "32 位浏览器", arch_off: "{a}（浏览器报的是 {said}，与这台设备不符）", aud_lat: "延迟 {l} ms", a11y_slow: "慢刷新（电子墨水）", dm_folded: "折叠状态", gamut_hdrv: "HDR 视频",
   touch_hybrid: "触屏 + 鼠标", ptr_pen: "笔",
@@ -271,6 +272,10 @@ export default {
   xs_story_chips: "换个网站，人家还认得你——不过那个记号只在那一站算数。",
   xs_story_new: "换个网站，你就是个新来的。",
   xs_story_na: "另一个域名没理我们，这条没测出来。",
+  xs_cv_same: "另一个域名读到的 Canvas 指纹相同",
+  xs_cv_diff: "另一个域名读到的 Canvas 指纹不同",
+  xs_cv_rand: "Canvas 指纹每次读取都不同",
+  xs_cv_why: "本页和另一个域名的 iframe 各把同一张 canvas 画了两次：两边相同，说明另一个网站读到同一个 Canvas 指纹；两边不同，说明浏览器按站点把 Canvas 指纹随机化；同一处画两次就不同，说明每次读取都会变。",
   pt_ad_none: "除了 cookie，浏览器没给广告留别的门。",
   pt_ad_v: "广告还有别的门：浏览器把 {list} 这类不用 cookie 的接口交给了网站，关掉 cookie 也断不干净。",
   pt_wow_adsp_one: "最糟的是：有 {n} 项读数真机器给不出来，网站一眼就看出浏览器动过手脚。",

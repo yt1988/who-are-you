@@ -222,6 +222,7 @@ export default {
 
   s_ch: "Client Hints", s_form: "Geräteform", s_gamepad: "Gamecontroller", s_xr: "VR / AR", s_auto: "Automationsspuren", s_idstr: "Identitätszeichenketten",
   tp_id: "vendor oder productSub des Browsers passen nicht zu dem Browser, den er vorgibt zu sein", tp_ch: "die Client Hints der Anfrage und die Werte der Seite stimmen nicht überein",
+  tp_css: "CSS-Medienabfragen und JavaScript stimmen bei den Browser-Einstellungen nicht überein",
   c_bot_headless: "Spuren eines Headless-Browsers: dieser Browser wirkt von einem Skript oder einer KI gesteuert",
   c_bot_cdp: "Von einem Browser-Treiber eingeschleuste Variablen: dieser Browser wirkt von einem Skript oder einer KI gesteuert",
   arch_32: "32-Bit-Browser", arch_off: "{a} (der Browser meldet {said} — das ist dieses Gerät nicht)", aud_lat: "Latenz {l} ms", a11y_slow: "langsame Aktualisierung (E-Ink)", dm_folded: "gefaltet", gamut_hdrv: "HDR-Video",
@@ -272,6 +273,10 @@ export default {
   xs_story_chips: "Auch eine andere Website weiß, dass du es bist — aber nur, solange du auf dieser bleibst.",
   xs_story_new: "Auf jeder anderen Website bist du ein Neuling.",
   xs_story_na: "Die andere Domain hat nicht geantwortet, das blieb also ungetestet.",
+  xs_cv_same: "Canvas-Fingerprint auf der anderen Domain gleich",
+  xs_cv_diff: "Canvas-Fingerprint auf der anderen Domain anders",
+  xs_cv_rand: "Canvas-Fingerprint ändert sich bei jedem Auslesen",
+  xs_cv_why: "Diese Seite und das iframe der anderen Domain haben dasselbe Canvas jeweils zweimal gezeichnet. Gleich auf beiden Seiten: eine andere Website sieht denselben Canvas-Fingerprint. Unterschiedlich: dein Browser randomisiert den Canvas-Fingerprint pro Website. Ändert er sich zwischen zwei Zeichnungen am selben Ort, ändert er sich bei jedem Auslesen.",
   pt_ad_none: "Werbung hat hier keinen anderen Weg: dieser Browser gibt ihr nichts außer Cookies.",
   pt_ad_v: "Werbung hat trotzdem einen anderen Weg: dieser Browser reicht ihr {list}, Cookies abzuschalten stoppt sie also nicht.",
   pt_wow_adsp_one: "Das Schlimmste: {n} Messwert hier kann von keiner echten Maschine kommen, eine Website erkennt die Tarnung sofort.",

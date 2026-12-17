@@ -223,6 +223,7 @@ export default {
 
   s_ch: "Client Hints", s_form: "Device form", s_gamepad: "Game controller", s_xr: "VR / AR", s_auto: "Automation traces", s_idstr: "Identity strings",
   tp_id: "the browser's vendor or productSub says it is not the browser it claims to be", tp_ch: "the request's Client Hints and the page's own values disagree",
+  tp_css: "CSS and JavaScript disagree on the browser's settings",
   c_bot_headless: "Traces of a headless browser: this looks like a browser driven by a script or an AI agent",
   c_bot_cdp: "A browser driver's globals are in the page: this looks like a browser driven by a script or an AI agent",
   arch_32: "32-bit browser", arch_off: "{a} (the browser says {said}, which this device isn't)", aud_lat: "latency {l} ms", a11y_slow: "slow updates (e-ink)", dm_folded: "folded", gamut_hdrv: "HDR video",
@@ -273,6 +274,10 @@ export default {
   xs_story_chips: "Another site still knows it's you, but only while you stay on this one.",
   xs_story_new: "To any other site, you're a newcomer.",
   xs_story_na: "The other domain never answered, so this stayed untested.",
+  xs_cv_same: "Canvas fingerprint the same on the other domain",
+  xs_cv_diff: "Canvas fingerprint different on the other domain",
+  xs_cv_rand: "Canvas fingerprint changes on every read",
+  xs_cv_why: "This page and the frame on the other domain each drew the same canvas twice. Same on both: another site sees the same Canvas fingerprint. Different: your browser randomizes the Canvas fingerprint per site. Changing between two draws in the same place: it changes on every read.",
   pt_ad_none: "Ads have no other way to find you: this browser gives them nothing beyond cookies.",
   pt_ad_v: "Ads have another way to find you: this browser hands them {list}, so turning cookies off doesn't stop them.",
   pt_wow_adsp_one: "The worst of it: {n} reading here can't come from a real machine, so a site spots the disguise at a glance.",

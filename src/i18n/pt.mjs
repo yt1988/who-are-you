@@ -222,6 +222,7 @@ export default {
 
   s_ch: "Client Hints", s_form: "Forma do aparelho", s_gamepad: "Controle de jogo", s_xr: "VR / AR", s_auto: "Vestígios de automação", s_idstr: "Strings de identidade",
   tp_id: "o vendor ou o productSub do navegador não batem com o navegador que ele diz ser", tp_ch: "os Client Hints da requisição e os valores da página não batem",
+  tp_css: "As consultas CSS e o JavaScript discordam sobre as configurações do navegador",
   c_bot_headless: "Há vestígios de navegador headless: parece um navegador controlado por script ou IA",
   c_bot_cdp: "Há variáveis injetadas por um driver de navegador: parece um navegador controlado por script ou IA",
   arch_32: "navegador de 32 bits", arch_off: "{a} (o navegador diz {said}, o que não é este aparelho)", aud_lat: "latência {l} ms", a11y_slow: "atualização lenta (tinta eletrônica)", dm_folded: "dobrado", gamut_hdrv: "vídeo HDR",
@@ -272,6 +273,10 @@ export default {
   xs_story_chips: "Em outro site também sabem que é você, mas só enquanto você fica neste.",
   xs_story_new: "Em qualquer outro site, você é um desconhecido.",
   xs_story_na: "O outro domínio não respondeu, então isso ficou sem teste.",
+  xs_cv_same: "impressão Canvas igual no outro domínio",
+  xs_cv_diff: "impressão Canvas diferente no outro domínio",
+  xs_cv_rand: "a impressão Canvas muda a cada leitura",
+  xs_cv_why: "Esta página e o iframe do outro domínio desenharam o mesmo canvas duas vezes cada. Igual nos dois: outro site vê a mesma impressão Canvas. Diferente: o navegador randomiza a impressão Canvas por site. Se muda entre dois desenhos no mesmo lugar, muda a cada leitura.",
   pt_ad_none: "Anúncio não tem outra porta: este navegador não entrega nada além de cookies.",
   pt_ad_v: "Anúncio tem outra porta: este navegador entrega {list}, então desligar cookies não resolve.",
   pt_wow_adsp_one: "O pior: {n} leitura aqui não pode vir de uma máquina real, então o site vê o disfarce na hora.",

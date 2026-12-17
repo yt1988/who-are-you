@@ -1517,7 +1517,13 @@ import { exifOf } from "./exif.mjs";
   // one question a page can't ask its own domain. The frame keeps nothing: both cookies name nobody and expire in 30
   // seconds. Like the exit probes it runs on its own, with no prompt and no click, because the answer belongs in the
   // paragraph a visitor reads without having to ask for it.
+  // Since 2026-12-17 the frame also draws the same canvas twice and returns a checksum of each drawing (src/frame.mjs),
+  // and this page draws it twice too: same on both domains means another domain sees the same canvas fingerprint,
+  // different means the browser randomizes it per site, and a difference between two draws on one page is a
+  // per-read randomization (the cross-domain comparison then says nothing).
   const XS = "https://cross.1ms.one";
+  // the checksum src/frame.mjs computes, over the canvas data URL (keep the two in step)
+  const cvSum = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(16) + ":" + s.length; };
   async function xsite() {
     const a = await new Promise(resolve => {
       const f = document.createElement("iframe");
@@ -1530,12 +1536,17 @@ import { exifOf } from "./exif.mjs";
       f.src = XS + "/f";
       document.body.appendChild(f);
     });
-    R.xs = a;
     // no answer: the frame was blocked (an extension, a network) — nothing about cookies can be said then
-    if (!a) return na("xsite", "xs_fail");
+    if (!a) { R.xs = null; return na("xsite", "xs_fail"); }
+    const p1 = canvasPrint(), p2 = canvasPrint();
+    const h1 = p1 ? cvSum(p1) : null, h2 = p2 ? cvSum(p2) : null;
+    let cv = null;
+    if (h1 && a.cv1) cv = h1 !== h2 || a.cv1 !== a.cv2 ? "rand" : h1 === a.cv1 ? "same" : "diff";
+    R.xs = { ...a, cv };
     const yn = v => t(v ? "xs_yes" : "xs_no");
-    row("xsite", esc(t(a.c3p ? "xs_share" : a.chips ? "xs_chips" : "xs_block")),
-      { why: t("xs_why2", { c: yn(a.c3p), p: yn(a.chips), s: yn(a.ls) }) });
+    const cvTxt = cv === "same" ? t("xs_cv_same") : cv === "diff" ? t("xs_cv_diff") : cv === "rand" ? t("xs_cv_rand") : "";
+    const why = t("xs_why2", { c: yn(a.c3p), p: yn(a.chips), s: yn(a.ls) }) + (cvTxt ? "\n" + t("xs_cv_why") : "");
+    row("xsite", esc(t(a.c3p ? "xs_share" : a.chips ? "xs_chips" : "xs_block") + (cvTxt ? " · " + cvTxt : "")), { why });
   }
   // fingerprints: the same drawing, sound or setup comes out slightly differently on every system
   function canvasPrint() {
@@ -2019,7 +2030,7 @@ import { exifOf } from "./exif.mjs";
       hw: R.hwid || undefined, mc: R.v6mac || undefined,
       // (the frame's answer on the other domain, the ad interfaces still on offer, and how many readings can't exist
       // together: three facts the paragraph says in words and no other blank carries)
-      xs: R.xs ? { c: !!R.xs.c3p, p: !!R.xs.chips } : undefined, psb: R.psb && R.psb.length ? R.psb : undefined,
+      xs: R.xs ? { c: !!R.xs.c3p, p: !!R.xs.chips, cv: R.xs.cv || undefined } : undefined, psb: R.psb && R.psb.length ? R.psb : undefined,
       adp: R.adsp && R.adsp.length ? R.adsp.length : undefined,
       cpu: navigator.hardwareConcurrency || null, multi: R.multi === true || undefined, fs: R.fontPx || null, rm: R.rm || undefined, hc: R.hc || undefined,
       bat: !R.battery ? undefined : R.battery.level === 1 && R.battery.charging && R.battery.chargingTime === 0 ? "ac" : (R.battery.charging ? "c" : "b") + Math.round(R.battery.level * 100),
@@ -2185,8 +2196,10 @@ import { exifOf } from "./exif.mjs";
     if (!PARTIAL || R.traces) blank("track", esc(P.rand ? t("tk_rand") : P.fz ? t("tk_site") : P.et ? t("tk_etag") : (P.lost || []).includes("ls") && kept.length ? t("tk_revive", { list: list(kept.map(k => t("tr_" + k))) })
       : P.hw ? t("tk_hw", { id: P.hw.slice(0, 4) + "·" + P.hw.slice(4, 8) }) : t("tk_same")), BLANKS.track);
     // The third-party half of that question, from the frame on the other domain: a site you visit next would see
-    // either the same visitor or a stranger. Nothing about the reader is kept to say it.
-    blank("cross", esc(!P.xs ? t("xs_story_na") : P.xs.c ? t("xs_story_same") : P.xs.p ? t("xs_story_chips") : t("xs_story_new")), BLANKS.cross);
+    // either the same visitor or a stranger. Nothing about the reader is kept to say it. A canvas fingerprint that is
+    // the same on the other domain identifies the visitor there even when third-party cookies are blocked; one that
+    // differs (or changes per read) does not carry over.
+    blank("cross", esc(!P.xs ? t("xs_story_na") : P.xs.c || P.xs.cv === "same" ? t("xs_story_same") : P.xs.p ? t("xs_story_chips") : t("xs_story_new")), BLANKS.cross);
     // and what the browser still offers for ad targeting when cookies are off
     blank("adapi", esc(P.psb ? t("pt_ad_v", { list: list(P.psb) }) : t("pt_ad_none")), BLANKS.adapi);
     // the paragraphs after: what the machine is worth, updates, when, power, settings; then the labels and standing out
@@ -2887,6 +2900,40 @@ import { exifOf } from "./exif.mjs";
   });
   // the languages this system installed (fonts, voices, keyboard), once the device is known
   const sysOf = () => R.dev ? sysLangs({ os: R.dev.os, fonts: [...(R.fonts || []), ...(R.sysFonts || [])], voices: R.voices || [], kbd: R.kbd }) : undefined;
+  // Whether CSS media queries and JS matchMedia report the same environment. The page's own CSS is evaluated by
+  // the engine, so a tool that only rewrites matchMedia (or navigator) cannot fool both. One hidden element per
+  // query, a custom property set by a media rule: CSS says 1, JS says matchMedia(q).matches; disagreement is a sign
+  // of a rewritten environment (tp_css). Nothing is shown or stored; the probe is removed before returning.
+  function cssEnvMismatches() {
+    if (typeof window.matchMedia !== "function" || !document.head || !document.body) return [];
+    const Q = [["color-scheme", "(prefers-color-scheme: dark)"], ["reduced-motion", "(prefers-reduced-motion: reduce)"],
+      ["contrast", "(prefers-contrast: more)"], ["forced-colors", "(forced-colors: active)"], ["inverted-colors", "(inverted-colors: inverted)"],
+      ["reduced-transparency", "(prefers-reduced-transparency: reduce)"], ["reduced-data", "(prefers-reduced-data: reduce)"],
+      ["pointer-coarse", "(pointer: coarse)"], ["pointer-fine", "(pointer: fine)"], ["hover", "(hover: hover)"],
+      ["any-pointer-coarse", "(any-pointer: coarse)"], ["any-pointer-fine", "(any-pointer: fine)"], ["any-hover", "(any-hover: hover)"],
+      ["color-gamut-p3", "(color-gamut: p3)"], ["color-gamut-srgb", "(color-gamut: srgb)"], ["dynamic-range", "(dynamic-range: high)"],
+      ["display-standalone", "(display-mode: standalone)"], ["display-fullscreen", "(display-mode: fullscreen)"], ["update-slow", "(update: slow)"]];
+    let st = null, box = null;
+    try {
+      st = document.createElement("style");
+      st.textContent = ".who-cssprobe{--who-css:0}" + Q.map(([, q], i) => `@media ${q}{.who-cssprobe-${i}{--who-css:1}}`).join("");
+      document.head.appendChild(st);
+      box = document.createElement("div");
+      box.style.cssText = "position:absolute;left:-9999px;top:0;width:0;height:0;visibility:hidden;pointer-events:none";
+      document.body.appendChild(box);
+      const bad = [];
+      for (let i = 0; i < Q.length; i++) {
+        const el = document.createElement("div");
+        el.className = "who-cssprobe who-cssprobe-" + i;
+        box.appendChild(el);
+        const css = window.getComputedStyle(el).getPropertyValue("--who-css").trim() === "1";
+        let js = false; try { js = window.matchMedia(Q[i][1]).matches; } catch (e) {}
+        if (css !== js) bad.push(Q[i][0]);
+        el.remove();
+      }
+      return bad;
+    } catch (e) { return []; } finally { if (st) st.remove(); if (box) box.remove(); }
+  }
   // Signs that something rewrote what the page reads: a property defined on navigator itself or a getter that isn't
   // the browser's own, a drawing or sound function replaced, a JavaScript engine that isn't the user agent's, a
   // language in JavaScript that the request's header doesn't have, a Date that disagrees with Intl about the zone
@@ -2941,6 +2988,9 @@ import { exifOf } from "./exif.mjs";
         (hf("sec-ch-ua-form-factors") != null && R.hi.formFactors && forms(hf("sec-ch-ua-form-factors")) !== forms(R.hi.formFactors.join(",")));
       if (bad) out.push("tp_ch");
     }
+    // (CSS media queries against JS matchMedia: a script that rewrites matchMedia/navigator leaves them disagreeing)
+    const cssBad = cssEnvMismatches();
+    if (cssBad.length) { R.cssMismatch = cssBad; out.push("tp_css"); }
     return out;
   }
   // The round trip from here to this site's edge: the quickest of a few requests to Cloudflare's trace on the open

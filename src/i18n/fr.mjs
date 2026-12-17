@@ -222,6 +222,7 @@ export default {
 
   s_ch: "Client Hints", s_form: "Forme de l'appareil", s_gamepad: "Manette de jeu", s_xr: "VR / AR", s_auto: "Traces d'automatisation", s_idstr: "Chaînes d'identité",
   tp_id: "le vendor ou le productSub du navigateur ne correspond pas au navigateur qu'il prétend être", tp_ch: "les Client Hints de la requête et les valeurs de la page ne concordent pas",
+  tp_css: "Les requêtes CSS et JavaScript ne concordent pas sur les réglages du navigateur",
   c_bot_headless: "Des traces de navigateur headless : ce navigateur semble piloté par un script ou une IA",
   c_bot_cdp: "Des variables injectées par un pilote de navigateur : ce navigateur semble piloté par un script ou une IA",
   arch_32: "navigateur 32 bits", arch_off: "{a} (le navigateur annonce {said}, ce que cet appareil n'est pas)", aud_lat: "latence {l} ms", a11y_slow: "rafraîchissement lent (encre électronique)", dm_folded: "plié", gamut_hdrv: "vidéo HDR",
@@ -272,6 +273,10 @@ export default {
   xs_story_chips: "Sur un autre site aussi, on sait que c’est vous — mais seulement tant que vous restez sur celui-ci.",
   xs_story_new: "Sur tout autre site, vous êtes un inconnu.",
   xs_story_na: "L’autre domaine n’a pas répondu, ce point n’a donc pas pu être testé.",
+  xs_cv_same: "empreinte Canvas identique sur l’autre domaine",
+  xs_cv_diff: "empreinte Canvas différente sur l’autre domaine",
+  xs_cv_rand: "l’empreinte Canvas change à chaque lecture",
+  xs_cv_why: "Cette page et l’iframe de l’autre domaine ont dessiné chacun le même canvas deux fois. Identique des deux côtés : un autre site voit la même empreinte Canvas. Différente : votre navigateur randomise l’empreinte Canvas par site. Si elle change entre deux dessins au même endroit, elle change à chaque lecture.",
   pt_ad_none: "La publicité n’a pas d’autre porte : ce navigateur ne lui donne rien de plus que les cookies.",
   pt_ad_v: "La publicité a quand même une autre porte : ce navigateur lui livre {list}, couper les cookies ne l’arrête donc pas.",
   pt_wow_adsp_one: "Le pire : {n} mesure ici ne peut pas venir d’une vraie machine, un site repère le déguisement tout de suite.",

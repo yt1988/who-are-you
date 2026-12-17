@@ -222,6 +222,7 @@ export default {
 
   s_ch: "Client Hints", s_form: "기기 형태", s_gamepad: "게임 컨트롤러", s_xr: "VR / AR", s_auto: "자동화 흔적", s_idstr: "신원 문자열",
   tp_id: "브라우저가 밝히는 종류와 vendor / productSub가 맞지 않아요", tp_ch: "요청의 Client Hints와 페이지의 값이 다르게 읽혔어요",
+  tp_css: "CSS 미디어 쿼리와 JavaScript가 알려 주는 환경 설정이 다릅니다",
   c_bot_headless: "헤드리스 브라우저의 흔적이 있어요. 스크립트나 AI가 조작하는 브라우저일 수 있어요",
   c_bot_cdp: "브라우저 자동화 도구가 넣은 변수가 페이지에 있어요. 스크립트나 AI가 조작하는 브라우저일 수 있어요",
   arch_32: "32비트 브라우저", arch_off: "{a}（브라우저가 보고한 값은 {said}, 이 기기와 맞지 않음）", aud_lat: "지연 {l} ms", a11y_slow: "느린 화면 갱신(전자 잉크)", dm_folded: "접힌 상태", gamut_hdrv: "HDR 영상",
@@ -272,6 +273,10 @@ export default {
   xs_story_chips: "다른 사이트에서도 당신을 알아봐요. 단, 그 표시는 그 사이트 안에서만 통해요.",
   xs_story_new: "다른 사이트에서는 그냥 처음 보는 사람이에요.",
   xs_story_na: "다른 도메인이 답을 안 해서 이건 못 알아봤어요.",
+  xs_cv_same: "다른 도메인에서 읽은 Canvas 지문이 같아요",
+  xs_cv_diff: "다른 도메인에서 읽은 Canvas 지문이 달라요",
+  xs_cv_rand: "Canvas 지문이 읽을 때마다 달라요",
+  xs_cv_why: "이 페이지와 다른 도메인 iframe에서 같은 canvas를 각각 두 번 그렸어요. 양쪽이 같으면 다른 사이트도 같은 Canvas 지문을 봐요. 다르면 브라우저가 사이트별로 무작위화해요. 같은 곳에서 두 번 그렸는데 다르면 읽을 때마다 바뀌는 거예요.",
   pt_ad_none: "광고가 들어올 다른 문은 없어요. 쿠키 말고는 아무것도 안 넘겨줘요.",
   pt_ad_v: "그래도 광고에겐 다른 문이 있어요. 이 브라우저가 {list} 같은, 쿠키 없이 쓰는 기능을 넘겨서 쿠키를 꺼도 완전히 끊기진 않아요.",
   pt_wow_adsp_one: "가장 나쁜 건, 진짜 기기에서는 나올 수 없는 값이 {n}개 있다는 거예요. 사이트는 한눈에 위장을 알아채요.",

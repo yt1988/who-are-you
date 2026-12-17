@@ -222,6 +222,7 @@ export default {
 
   s_ch: "Client Hints", s_form: "裝置形態", s_gamepad: "遊戲手把", s_xr: "VR / AR", s_auto: "自動化痕跡", s_idstr: "身分字串",
   tp_id: "瀏覽器自稱的身分和 vendor / productSub 對不上", tp_ch: "請求裡的 Client Hints 和頁面裡讀到的不一致",
+  tp_css: "CSS 媒體查詢和 JS 報的環境設定對不上",
   c_bot_headless: "有無頭瀏覽器的痕跡：這個瀏覽器像是腳本或 AI 在驅動", c_bot_cdp: "頁面裡有瀏覽器驅動注入的變數：這個瀏覽器像是腳本或 AI 在驅動",
   arch_32: "32 位元瀏覽器", arch_off: "{a}（瀏覽器報的是 {said}，與這台裝置不符）", aud_lat: "延遲 {l} ms", a11y_slow: "慢速更新（電子墨水）", dm_folded: "折疊狀態", gamut_hdrv: "HDR 影片",
   touch_hybrid: "觸控螢幕 + 滑鼠", ptr_pen: "觸控筆",
@@ -271,6 +272,10 @@ export default {
   xs_story_chips: "換個網站，人家還認得你——不過那個記號只在那一站算數。",
   xs_story_new: "換個網站，你就是個新來的。",
   xs_story_na: "另一個網域沒理我們，這條沒測出來。",
+  xs_cv_same: "另一個網域讀到的 Canvas 指紋相同",
+  xs_cv_diff: "另一個網域讀到的 Canvas 指紋不同",
+  xs_cv_rand: "Canvas 指紋每次讀取都不同",
+  xs_cv_why: "本頁和另一個網域的 iframe 各把同一張 canvas 畫了兩次：兩邊相同，代表另一個網站讀到同一個 Canvas 指紋；兩邊不同，代表瀏覽器按站點把 Canvas 指紋隨機化；同一處畫兩次就不同，代表每次讀取都會變。",
   pt_ad_none: "除了 cookie，瀏覽器沒給廣告留別的門。",
   pt_ad_v: "廣告還有別的門：瀏覽器把 {list} 這類不用 cookie 的介面交給了網站，關掉 cookie 也斷不乾淨。",
   pt_wow_adsp_one: "最糟的是：有 {n} 項讀數真機器給不出來，網站一眼就看出瀏覽器動過手腳。",

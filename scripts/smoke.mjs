@@ -18,6 +18,7 @@ import { LANGS } from "./build.mjs";
 import { SNIFFERS, BLANKS, CHECKS, PROTO } from "../src/sniffers.mjs";
 import { decode, SLUG, parsePath } from "../src/share.mjs";
 import { PAGES } from "../src/pages.mjs";
+import { framePage } from "../src/frame.mjs";
 
 const pub = new URL("../public/", import.meta.url);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon" };
@@ -307,6 +308,58 @@ for (const broken of [false, true]) {
   if (!/Laptop GPU|Mobile|Max-Q|Adreno|Snapdragon|Apple M\d/i.test(r.gpu) && r.model !== r.pc) fail("battery", `a replaced getBattery named the device "${r.model}", not "${r.pc}"`);
   if (broken) { if (/NaN/.test(r.battery + r.story)) fail("battery", "a NaN reading reached the page: " + r.battery); }
   else if (!/62/.test(r.battery)) fail("battery", `the stand-in never reached the page (battery reads "${r.battery}")`);
+  await page.close();
+}
+
+await freshBrowser();
+// Cross-domain canvas fingerprint (#187 follow-up): the frame on the other domain draws the same canvas twice and
+// returns checksums; the page compares them with its own two drawings. A frame answered by the test keeps the run
+// offline. With an ordinary headless browser both sides draw alike, so the row says "same".
+console.log("cross-site canvas");
+{
+  const page = await browser.newPage(), errors = [];
+  page.on("pageerror", e => errors.push(String(e.message || e)));
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.setRequestInterception(true);
+  const fr = framePage(new URL("https://cross.1ms.one/f"));
+  const frameHtml = await fr.text();
+  page.on("request", req => {
+    // (the frame's CSP frame-ancestors names *.1ms.dog; this test page is 127.0.0.1, so the answer carries no CSP)
+    if (req.url() === "https://cross.1ms.one/f") return req.respond({ status: 200, contentType: "text/html; charset=utf-8", body: frameHtml });
+    req.continue();
+  });
+  await page.goto(`${base}/?lang=en`, { waitUntil: "load" });
+  await page.waitForFunction(() => !document.querySelector("#rerun").disabled, { timeout: 30000 }).catch(() => fail("cross-site canvas", "the run never finished"));
+  const r = await page.evaluate(() => ({
+    row: ((document.querySelector('.pr[data-s="xsite"] .pa') || {}).textContent || ""),
+    same: window.L1MS && window.L1MS.xs_cv_same,
+  }));
+  for (const e of errors) fail("cross-site canvas", "script error: " + e);
+  if (!r.same || !r.row.includes(r.same)) fail("cross-site canvas", "the same canvas on the other domain was not reported: " + JSON.stringify(r.row));
+  await page.close();
+}
+
+await freshBrowser();
+// CSS and JavaScript environment consistency: a script that flips matchMedia but not the CSS engine is a rewritten
+// environment (tp_css), the new evidence in the tampering check.
+console.log("css vs js");
+{
+  const { page, errors } = await open(`${base}/?lang=en`, () => {
+    const mm = window.matchMedia.bind(window);
+    window.matchMedia = function (q) {
+      const r = mm(q);
+      if (q !== "(prefers-reduced-motion: reduce)") return r;
+      return { matches: !r.matches, media: r.media, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent() { return false; } };
+    };
+  });
+  await page.waitForFunction(() => !document.querySelector("#rerun").disabled, { timeout: 30000 }).catch(() => fail("css vs js", "the run never finished"));
+  const r = await page.evaluate(() => ({
+    cls: ((document.querySelector('#checks [data-c="tamper"]') || {}).className || ""),
+    text: ((document.querySelector('#checks [data-c="tamper"] .ck-v') || {}).textContent || ""),
+    key: window.L1MS && window.L1MS.tp_css,
+  }));
+  for (const e of errors) fail("css vs js", "script error: " + e);
+  if (!/st-bad/.test(r.cls) || !r.key || !r.text.includes(r.key)) fail("css vs js", "the CSS/JavaScript mismatch was not flagged: " + JSON.stringify(r));
   await page.close();
 }
 

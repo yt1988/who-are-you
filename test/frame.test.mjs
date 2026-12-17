@@ -35,4 +35,22 @@ test("the frame writes a 30-second cookie and asks for nothing else", async () =
   assert.match(html, /getItem\("w3p"\)/);                 // the localStorage half
   assert.match(html, /window\.parent\.postMessage/);       // how the answer comes back
   assert.ok(!/fetch\(|XMLHttpRequest|src=|href=/.test(html), "the frame sends nothing anywhere");
+  // the cross-domain canvas comparison: the same drawing twice, only a checksum goes back
+  assert.match(html, /toDataURL\(\)/);
+  assert.match(html, /r\.cv1=cvSum/);
+  assert.match(html, /r\.cv2=cvSum/);
+  assert.ok(!/data:image|toBlob/.test(html), "only the checksum is posted back, not the image");
+});
+
+// The frame's canvas drawing and checksum must stay in step with the main page's canvasPrint() and cvSum(), or the
+// comparison would read a different picture. Check the markers of both sources rather than trusting two copies.
+test("the frame draws the same canvas as the page", async () => {
+  const frame = await readFile(new URL("../src/frame.mjs", import.meta.url), "utf8");
+  const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
+  for (const [name, s] of [["frame", frame], ["app", app]]) {
+    assert.ok(s.includes("Who are you? 你是谁 😃 1ms"), name + ": first canvas line");
+    assert.ok(s.includes("Cwm fjordbank glyphs vext quiz"), name + ": second canvas line");
+    assert.ok(s.includes("#f60") && s.includes("#06c") && s.includes("#fc0"), name + ": canvas colours");
+    assert.ok(/h\s*=\s*\(h\s*\*\s*31\s*\+\s*s\.charCodeAt\(i\)\)\s*\|\s*0/.test(s), name + ": checksum");
+  }
 });

@@ -127,7 +127,7 @@ export const GROUPS = [
     { id: "history", m: "history.length" },
     { id: "exif", m: "a photo's EXIF, read locally" },
     { id: "traces", m: "localStorage · IndexedDB · Cache · window.name" },
-    { id: "xsite", m: "this site · cross-site frame · iframe · SameSite=None · CHIPS" },
+    { id: "xsite", m: "this site · cross-site frame · SameSite=None · CHIPS · canvas × 2" },
     { id: "fonts", m: "canvas measureText" },
   ]],
   ["fp", [

@@ -222,6 +222,7 @@ export default {
 
   s_ch: "Client Hints", s_form: "Forma del dispositivo", s_gamepad: "Mando de juego", s_xr: "VR / AR", s_auto: "Rastros de automatización", s_idstr: "Cadenas de identidad",
   tp_id: "el vendor o el productSub del navegador no coinciden con el navegador que dice ser", tp_ch: "los Client Hints de la petición y los valores de la página no coinciden",
+  tp_css: "Las consultas CSS y JavaScript no coinciden sobre la configuración del navegador",
   c_bot_headless: "Hay rastros de un navegador headless: parece un navegador controlado por un script o una IA",
   c_bot_cdp: "Hay variables inyectadas por un driver de navegador: parece un navegador controlado por un script o una IA",
   arch_32: "navegador de 32 bits", arch_off: "{a} (el navegador dice {said}, que no es este equipo)", aud_lat: "latencia {l} ms", a11y_slow: "actualización lenta (tinta electrónica)", dm_folded: "plegado", gamut_hdrv: "vídeo HDR",
@@ -272,6 +273,10 @@ export default {
   xs_story_chips: "En otro sitio también saben que eres tú, pero solo mientras sigas en este.",
   xs_story_new: "En cualquier otro sitio eres alguien nuevo.",
   xs_story_na: "El otro dominio no contestó, así que esto quedó sin probar.",
+  xs_cv_same: "huella Canvas igual en el otro dominio",
+  xs_cv_diff: "huella Canvas distinta en el otro dominio",
+  xs_cv_rand: "la huella Canvas cambia en cada lectura",
+  xs_cv_why: "Esta página y el iframe del otro dominio dibujaron cada uno el mismo canvas dos veces. Igual en ambos: otro sitio ve la misma huella Canvas. Distinta: tu navegador randomiza la huella Canvas por sitio. Si cambia entre dos dibujos en el mismo lugar, cambia en cada lectura.",
   pt_ad_none: "Los anuncios no tienen otra puerta: este navegador no les da nada más que las cookies.",
   pt_ad_v: "Los anuncios tienen otra puerta: este navegador les entrega {list}, así que apagar las cookies no los detiene.",
   pt_wow_adsp_one: "Lo peor: {n} lectura de aquí no la puede dar una máquina real, así que un sitio ve el disfraz al instante.",
