@@ -587,14 +587,14 @@ test("the exit's kind, and a virtual machine's, from the names they report", () 
   assert.equal(netKind(2516, "KDDI Corporation"), "home");
   assert.equal(netKind(null, ""), "home");
   // the vendored core VERSION 7: Cloudflare is a proxy either way, and WARP on is the precise reason
-  assert.equal(EGRESS_VERSION, "9");
+  assert.equal(EGRESS_VERSION, "10");
   // deploy-time anchors: the meta parser, and no meta means no measuring points
   const doc = { querySelector: () => ({ getAttribute: () => "cn=https://cn.test;intl=https://intl.test" }) };
   assert.deepEqual(endpoints("ms-anchors", doc), { cn: "https://cn.test", intl: "https://intl.test" });
   assert.deepEqual(readAnchors(doc), { cn: "https://cn.test", intl: "https://intl.test" });
   assert.deepEqual(readAnchors({ querySelector: () => null }), { cn: "", intl: "" });
-  assert.deepEqual(kindOf({ asn: 13335, org: "Cloudflare, Inc." }, { warp: "on" }), { kind: "proxy", why: "warp" });
-  assert.deepEqual(kindOf({ asn: 13335, org: "Cloudflare, Inc." }, { warp: "off" }), { kind: "proxy", why: "dc" });
+  assert.deepEqual(kindOf({ asn: 13335, org: "Cloudflare, Inc." }, { warp: "on" }), { kind: "proxy", why: "warp", network: "vpn" });
+  assert.deepEqual(kindOf({ asn: 13335, org: "Cloudflare, Inc." }, { warp: "off" }), { kind: "proxy", why: "dc", network: "hosting" });
   assert.equal(netKind(13335, "Cloudflare, Inc."), "dc");
   // a China visitor behind a foreign exit still gets the domestic reading; the clock is the fallback
   assert.equal(inChina("JP", "Asia/Shanghai"), true);
