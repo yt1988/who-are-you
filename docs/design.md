@@ -1022,6 +1022,13 @@ first real text is at the same point as before (~6.6 s), the pace now set by the
 This is a local A/B; production LCP p75 for `#story>p` is the metric to confirm it (a 48 h read after deployment, per
 the site's lesson on local throttled tests).
 
+Production (the #105 LCP element table, read 2026-12-19): phone `#story>p` p75 was 1,464–1,665 ms (mean ~1,574) in
+the 7 days before `af306a390` deployed on 12-16 14:17, then 1,684 → 1,584 → 1,612 ms over the first 48 hours (12-19:
+1,471 ms); desktop was 1,744–2,136 ms (mean ~1,934) before, 1,908 → 1,892 → 1,936 ms over 48 hours (12-19: 2,096
+ms). Phone is steady or low, not a clear overall drop; desktop is level, since the change only removed the
+keyboard/voices tail and the first sentence still waits for the main bundle and `/api/me`. The change is kept; the
+desktop `#story>p` is not tuned further.
+
 Tests: `npm test` (63; new `sysMatters` cases and the city-preload page test, rewritten intro test for the relaxed
 lock), `npm run smoke` and `npm run touch -- en` pass.
 
