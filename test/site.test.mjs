@@ -51,6 +51,20 @@ test("every sniffer, blank and check has its place before any reading", async ()
   assert.throws(() => storyHtml("{nat} {nat}", "x"));
 });
 
+// The rows visitors report most often carry a short "why this way / common exception" line, always visible and never
+// truncated: checks tz, dns, webrtc and fp; readings os, browser and screen (2026-12-28, P2 report noise).
+test("the most-reported rows carry a full why line in every language", async () => {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  for (const [lang, slug] of LANGS) {
+    const d = (await import(`../src/i18n/${lang}.mjs`)).default, h = await page(slug);
+    for (const id of ["os", "browser", "screen"]) assert.ok(h.includes(`<span class="pwhy">${esc(d["why_" + id])}</span>`), `${lang}: why_${id}`);
+    for (const id of ["tz", "dns", "webrtc", "fp"]) assert.ok(h.includes(`<p class="ck-why">${esc(d["why_ck_" + id])}</p>`), `${lang}: why_ck_${id}`);
+  }
+  const css = await read("src/style.css");
+  assert.match(css, /\.pwhy, \.ck-why \{[^}]*overflow-wrap: anywhere/, "the why lines wrap in full");
+  assert.ok(!/\.pwhy[^{]*\{[^}]*(text-overflow|line-clamp|max-height)|\.ck-why[^{]*\{[^}]*(text-overflow|line-clamp|max-height)/.test(css), "the why lines are never cut");
+});
+
 test("every key the page uses exists in every language, with the same placeholders", async () => {
   const [app, page] = await Promise.all(["src/app.js", "src/page.html"].map(read));
   const en = (await import("../src/i18n/en.mjs")).default;
@@ -141,10 +155,14 @@ test("the script parses on the browsers an in-app browser still runs", async () 
   assert.ok(!/\bcatch\s*\{/.test(js), "optional catch binding (Chrome 66) is lowered");
   assert.ok(!/\?\.\w/.test(js), "optional chaining (Chrome 80) is lowered");
   // (runtime APIs: the compat shim fills in the ones the page needs, so the page must not call a newer one bare)
-  for (const api of [".flatMap(", ".replaceAll(", "Object.hasOwn(", "structuredClone("]) assert.ok(!js.includes(api), `${api} is not in the page script`);
+  for (const api of [".flatMap(", ".replaceAll(", "Object.hasOwn(", "structuredClone(", "Promise.allSettled", "crypto.randomUUID"]) assert.ok(!js.includes(api), `${api} is not in the page script`);
   // (PluginArray is an array-like, not iterable, on Firefox and Safari: spreading it throws and takes the run with it)
   assert.ok(!/\[\.\.\.navigator\.plugins\]/.test(js), "navigator.plugins is not spread");
-  assert.match((await read("src/compat.mjs")), /Object\.fromEntries/, "the shims are in the bundle");
+  const compat = await read("src/compat.mjs");
+  for (const shim of [/Object\.fromEntries/, /Promise\.prototype\.finally/, /window\.AbortSignal/, /AbortSignal\.timeout/]) assert.match(compat, shim, "the shims are in the bundle");
+  // (the page uses .finally() and AbortSignal.timeout(); Promise.allSettled and crypto.randomUUID are not used here)
+  assert.match(js, /\.finally\(/, "the finally shim covers a call in the page script");
+  assert.match(js, /AbortSignal\.timeout/, "the timeout shim covers a call in the page script");
   // (a dynamic import() can't survive that target either: esbuild turns it into a require() no browser has, which took
   // the share dialog and help down with no error anyone saw. Modules are reached through a module script instead, and
   // the questions ship as a classic script — 2026-11-15)

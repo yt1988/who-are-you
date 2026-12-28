@@ -168,6 +168,13 @@ export default {
 
   rp_btn: "Signaler",
   rp_one: "Le contrôle « {c} » dit : {v}. Ce qu’il devrait dire : ",
+  why_ck_tz: "Compare le fuseau horaire du système avec celui de l’IP. Un fuseau que vous avez réglé vous-même, ou l’heure fixe d’Islande des navigateurs anti-empreinte, le déclenche aussi ; c’est un indice lu par les sites, pas une preuve d’usage d’un proxy ou d’un VPN.",
+  why_ck_dns: "Lit le résolveur qui a réellement cherché le nom de test, pas le DNS des réglages. Un DNS public qui répond depuis le site le plus proche est normal (info) ; un écart n’est signalé comme fuite que si une autre vérification montre aussi une route incohérente.",
+  why_ck_webrtc: "Sur une ligne domestique ou mobile ordinaire, une deuxième adresse est souvent l’autre sortie de l’opérateur et reste en info. Sur une sortie VPN ou centre de données, elle est traitée comme une fuite ; ce peut aussi être simplement votre adresse IPv6.",
+  why_ck_fp: "Qu’elle ne change pas signifie qu’un site peut vous reconnaître sans cookies, pas que vous êtes suivi entre sites en ce moment. Les navigateurs qui randomisent ou brouillent l’empreinte (Brave, Firefox resistFingerprinting, Tor) obtiennent un autre verdict ici.",
+  why_os: "Lu dans le user agent et les indices client. Tor Browser et Firefox resistFingerprinting annoncent à tous les sites une version système figée (Android 10, Windows 10, macOS 10.15) ; un user agent modifié apparaît aussi ici.",
+  why_browser: "La version vient du user agent et des indices client. Le tableau des dernières versions est mis à jour chaque mois et le déploiement prend des jours : un navigateur qui se dit à jour peut paraître en retard tant que le tableau ou le déploiement n’a pas suivi.",
+  why_screen: "Lit l’écran où se trouve la fenêtre du navigateur, en pixels physiques déduits de la taille CSS × l’échelle. La mise à l’échelle du système, le zoom du navigateur, un second écran ou la valeur fixe d’un navigateur anti-empreinte peuvent l’éloigner de la résolution annoncée du moniteur.",
   dl_json: "JSON",
   print_pg: "Imprimer",
   stab_h: "Stabilité de l’empreinte",

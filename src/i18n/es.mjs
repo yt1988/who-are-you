@@ -168,6 +168,13 @@ export default {
 
   rp_btn: "Informar",
   rp_one: "La comprobación «{c}» dice: {v}. Lo que debería decir: ",
+  why_ck_tz: "Compara la zona horaria del sistema del dispositivo con la de la IP. Una zona que hayas puesto tú, o la hora fija de Islandia que dan los navegadores resistentes a huellas, también lo activa; es una señal que leen los sitios, no prueba de usar proxy o VPN.",
+  why_ck_dns: "Lee el resolutor que de verdad consultó el dominio de prueba, no el DNS de tus ajustes. Que un DNS público responda desde el punto más cercano es normal (info); una diferencia solo se marca como fuga si otra comprobación también muestra una ruta incoherente.",
+  why_ck_webrtc: "En una línea doméstica o móvil normal, una segunda dirección suele ser la otra salida de la operadora y se queda en info. En una salida VPN o de centro de datos se trata como fuga; también puede ser simplemente tu dirección IPv6.",
+  why_ck_fp: "Que no cambie significa que los sitios pueden reconocerte sin cookies; no quiere decir que te estén rastreando entre sitios ahora mismo. Los navegadores que aleatorizan o mezclan la huella (Brave, Firefox resistFingerprinting, Tor) obtienen otro veredicto aquí.",
+  why_os: "Se lee del user agent y de las pistas del cliente. Tor Browser y Firefox resistFingerprinting informan a todos los sitios de una versión fija del sistema (Android 10, Windows 10, macOS 10.15); un user agent modificado también aparece aquí.",
+  why_browser: "La versión sale del user agent y de las pistas del cliente. La tabla de versiones más recientes se actualiza cada mes y el despliegue tarda días, así que un navegador que dice estar al día puede verse atrasado hasta que la tabla o el despliegue se pongan al día.",
+  why_screen: "Lee la pantalla en la que está la ventana del navegador, en píxeles físicos deducidos del tamaño CSS × escala. La escala del sistema, el zoom del navegador, un segundo monitor o el valor fijo de un navegador resistente a huellas pueden hacer que no coincida con la resolución del monitor.",
   dl_json: "JSON",
   print_pg: "Imprimir",
   stab_h: "Estabilidad de la huella",

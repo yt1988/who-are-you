@@ -529,7 +529,7 @@ So the page's script (which must parse where modules do not exist at all) no lon
 - The help's questions (`/assets/h.<lang>.<hash>.js`) are a classic script that leaves them on `window.L1MS_HELP`, like
   the strings file beside it, loaded by a `<script src>` when help first opens.
 - 1ms.dog's share dialog is an ES module and stays one, copied verbatim. The build emits one tiny module script,
-  `/assets/share-boot.<hash>.js` (`import*as m from"/assets/share/share.js?v=11";window.__1msShare=m;`), and the page
+  `/assets/share-boot.<hash>.js` (`import*as m from"/assets/share/share.js?v=12";window.__1msShare=m;`), and the page
   loads it by tag. A browser with no module support ignores that tag and never parses the file; there the share button
   copies the plain link instead and says so on the button, and the "someone shared this" note simply doesn't appear.
 
@@ -1068,3 +1068,35 @@ agreement.
 
 Tests: `npm test` (64; frame canvas tests, the `sysMatters` cases from #187, key completeness across ten languages)
 and `npm run smoke:quick` (new cross-site canvas and CSS-vs-JS scenarios, all languages) pass.
+
+## 2026-12-28 — share v12, the reported rows explain themselves, and the old-kernel audit
+
+- **Share component v12.** `public/assets/share/{share.js,share.css,qr.js}` copied verbatim from the shell's
+  `assets/share/` (VERSION 12, including `e756cd3`: the mobile banner no longer inherits the 220 px flex basis, the
+  button uses `--ink-fg`, `aria-live` on the text). The build's `SHARE_V` is 12 so the boot module imports `?v=12`.
+  Smoke checks the shared-result banner is visible above the result on desktop and phone, inside the first screen,
+  and not stretched tall on a phone.
+- **Why lines for the most-reported rows.** The checks `tz`, `dns`, `webrtc`, `fp` and the readings `os`, `browser`,
+  `screen` carry a short always-visible line under the verdict/value (`why_ck_*`, `why_*` in all ten languages):
+  common exceptions and how the row is judged (self-set zones and RFP's Iceland time; public DNS nearest-site answers
+  versus a leak; carrier second exits versus VPN/data-center exits; stable fingerprints; RFP's fixed OS version;
+  monthly version table and rollout; physical pixels, zoom and multi-monitor). Static in the HTML from the build,
+  wraps in full and is never truncated; no new reading, card or judgment change.
+- **Report context.** `window.msReport` now adds `data.check` when a report was opened from a check row, and
+  `data.verdicts` with the rendered verdict text of that check and every flagged check; for a check-row report the
+  summary starts with the check name and its verdict. The check-row prefill keeps `rp_one` (name and verdict). Smoke
+  verifies a time-zone row report carries `check` and `verdicts`, and a page-level report carries no `check` but
+  keeps the flagged verdicts.
+- **Network Checkup entry verified.** It already existed since `4a7d592dc`: one secondary link `#checkGo` in
+  `.v-acts` beside Share, from `<meta name="check">` and the `CHECK` constant, in the page's language, hidden without
+  the meta and inside embed mode. Smoke now asserts the same-language `href` and that it stays hidden without the meta.
+- **Old-kernel audit.** `src/compat.mjs` now also shims `Promise.prototype.finally` (Chrome 63 / Safari 11.1; used by
+  the auth refresh and the intro readiness chain) and defines `window.AbortSignal` plus `AbortSignal.timeout`, which
+  returns `undefined` when no `AbortController` exists (Chrome 57–65 and Safari 11–12.0 would throw before `fetch`).
+  `Promise.allSettled` and `crypto.randomUUID` are not used by the page script and are asserted absent; the existing
+  `Object.fromEntries`, `globalThis` and `CSS.supports` shims stay. Smoke removes those APIs (also `Intl.DisplayNames`,
+  `Intl.PluralRules`, `Intl.RelativeTimeFormat` and `navigator.userAgentData`) before load and verifies the run, the
+  share dialog and the help still work; the site test pins the shims and the absent APIs. Smoke's Chrome now passes
+  `--no-proxy-server` so its host-resolver rules keep external names offline even when the machine has a system proxy.
+
+Tests: `npm test` (65), `npm run smoke` (quick and full) and `npm run touch -- en` pass.

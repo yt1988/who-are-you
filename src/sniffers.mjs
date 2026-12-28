@@ -4,6 +4,7 @@
 //   m   how it is read, shown as is in every language
 //   s   sensitive: blurred when the visitor hides their address for a screenshot
 //   note  the row keeps a small line of its own under the value, empty in the HTML until the page fills it
+//   hint  the row always shows a short "why this way / common exception" line under the value (why_<id>), in full
 export const GROUPS = [
   ["net", [
     { id: "ip", m: "CF-Connecting-IP", s: 1 },
@@ -62,12 +63,12 @@ export const GROUPS = [
     { id: "voices", m: "speechSynthesis" },
   ]],
   ["dev", [
-    { id: "os", m: "userAgentData" },
-    { id: "browser", m: "userAgentData.brands" },
+    { id: "os", m: "userAgentData", hint: 1 },
+    { id: "browser", m: "userAgentData.brands", hint: 1 },
     { id: "arch", m: "…architecture · bitness" },
     { id: "form", m: "userAgentData formFactors" },
     { id: "model", m: "screen · GPU · Client Hints model" },
-    { id: "screen", m: "screen · devicePixelRatio" },
+    { id: "screen", m: "screen · devicePixelRatio", hint: 1 },
     { id: "hz", m: "requestAnimationFrame" },
     { id: "screens", m: "screen.isExtended · screenX", note: 1 },
     { id: "win", m: "innerWidth · availHeight" },

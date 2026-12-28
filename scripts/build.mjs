@@ -66,6 +66,8 @@ export const EXT = '<svg class="ext" viewBox="0 0 16 16" fill="none" stroke="cur
 
 // the checks another 1ms.dog tool looks into deeper; the page links there when the host announces that tool
 export const GO = { dns: "dns", split: "egress", webrtc: "egress", dc: "ipqs", fp: "fp" };
+// checks that answer the questions visitors report most: a short always-visible line under the verdict (why_ck_<id>)
+export const WHY_CHECKS = ["tz", "dns", "webrtc", "fp"];
 
 // the paragraph: one line per theme (where from, device, network, habits), a placeholder for every blank, each once
 export function storyHtml(s, lang) {
@@ -98,7 +100,7 @@ export async function build({ check = false } = {}) {
   // floor above): a dynamic import cannot survive that target — esbuild lowers it to a require() the browser hasn't got,
   // which took the dialog and the "someone shared this" note down without an error anyone saw (2026-11-15). So the
   // module is reached through one tiny module script, which a browser without modules skips and never parses.
-  const SHARE_V = 11;
+  const SHARE_V = 12;
   const shareBoot = `import*as m from"/assets/share/share.js?v=${SHARE_V}";window.__1msShare=m;window.__1msShareCss="/assets/share/share.css?v=${SHARE_V}";\n`;
   const bootName = `share-boot.${hash(shareBoot)}.js`;
   const js = (await bundle({ entryPoints: [fileURLToPath(new URL("app.js", src))], bundle: true, minify: true, format: "iife",
@@ -190,13 +192,14 @@ export async function build({ check = false } = {}) {
         `<span class="ck-acts"><button class="ck-fix" type="button" aria-expanded="false" hidden>${esc(T("fix"))}</button>` +
         (GO[c] ? `<a class="ck-go" target="_blank" rel="noopener" hidden>${esc(T("go_" + GO[c]))}${EXT}</a>` : "") +
         `</span>` +
+        (WHY_CHECKS.includes(c) ? `<p class="ck-why">${esc(T("why_ck_" + c))}</p>` : "") +
         `<ul class="ck-tip" hidden>${T("tip_" + c).split("\n").map(l => `<li>${esc(l)}</li>`).join("")}</ul></li>`).join("") + "</ul>";
       const checks = ckRows("checks", CHECKS) + `<div class="proto" id="protoBox"><div class="sec-h"><span>${esc(T("h_proto"))}</span></div>${ckRows("proto", PROTO)}</div>`;
       const G = Object.fromEntries(GROUPS);
       const group = g => `<div class="pg" data-g="${g}"><h3>${esc(T("g_" + g))}<span class="pg-n">${G[g].length}</span>` +
         (g === "exit" ? `<a class="pg-a" id="egLink" target="_blank" rel="noopener" hidden>${esc(T("ex_more"))}${EXT}</a>` : "") + "</h3>" +
         G[g].map(s => `<div class="pr wait" data-s="${s.id}"${s.s ? " data-sens" : ""}${s.note ? " data-note" : ""}><span class="pn">${esc(T("s_" + s.id))}</span><span class="pa">…</span><code class="pm">${esc(s.m)}</code>` +
-          (s.note ? `<span class="pnote"></span>` : "") + `</div>`).join("") + "</div>";
+          (s.note ? `<span class="pnote"></span>` : "") + (s.hint ? `<span class="pwhy">${esc(T("why_" + s.id))}</span>` : "") + `</div>`).join("") + "</div>";
       const groups = COLUMNS.map(col => `<div class="pcol">${col.map(group).join("")}</div>`).join("");
       // A topic page opens with its own H1, body text and the one result it is about; the portrait follows under
       // its own heading. The main page has no focus panel.

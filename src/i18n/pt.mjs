@@ -168,6 +168,13 @@ export default {
 
   rp_btn: "Reportar",
   rp_one: "A verificação «{c}» diz: {v}. O que devia dizer: ",
+  why_ck_tz: "Compara o fuso horário do sistema do aparelho com o fuso do IP. Um fuso que você mesmo ajustou, ou o horário fixo da Islândia de navegadores resistentes a impressão digital, também acende; é um sinal que sites leem, não prova de proxy ou VPN.",
+  why_ck_dns: "Lê o resolvedor que de fato consultou o nome de teste, não o DNS das configurações. Um DNS público responder pelo site mais próximo é normal (info); uma diferença só vira vazamento quando outra verificação também mostra rota incoerente.",
+  why_ck_webrtc: "Numa linha doméstica ou móvel comum, um segundo endereço costuma ser a outra saída da operadora e fica como info. Numa saída VPN ou de data center, é tratado como vazamento; também pode ser só o seu endereço IPv6.",
+  why_ck_fp: "Ficar igual significa que sites conseguem reconhecer você sem cookies, não que você esteja sendo rastreado entre sites agora. Navegadores que randomizam ou embaralham a impressão digital (Brave, Firefox resistFingerprinting, Tor) recebem outro veredito aqui.",
+  why_os: "Lido do user agent e dos client hints. Tor Browser e Firefox resistFingerprinting informam a todos os sites uma versão fixa do sistema (Android 10, Windows 10, macOS 10.15); um user agent alterado também aparece aqui.",
+  why_browser: "A versão vem do user agent e dos client hints. A tabela das versões mais recentes é atualizada todo mês e a distribuição leva dias, então um navegador que diz estar em dia pode aparecer atrasado até a tabela ou a distribuição acompanhar.",
+  why_screen: "Lê a tela em que está a janela do navegador, em pixels físicos deduzidos do tamanho CSS × escala. Escala do sistema, zoom do navegador, um segundo monitor ou o valor fixo de um navegador resistente a impressão digital podem fazer diferir da resolução nominal do monitor.",
   dl_json: "JSON",
   print_pg: "Imprimir",
   stab_h: "Estabilidade da impressão",

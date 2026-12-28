@@ -168,6 +168,13 @@ export default {
 
   rp_btn: "反馈",
   rp_one: "「{c}」这一项的判断是：{v}。实际应该是：",
+  why_ck_tz: "比较的是设备系统时区和 IP 时区。自己改的时区、防指纹浏览器固定的冰岛时间也会让它亮起；这只是网站会读的信号，不等于用了代理或 VPN。",
+  why_ck_dns: "读的是实际发起查询的解析器，不是设置里填的 DNS。公共 DNS 就近节点作答属正常（info）；只有其他检查也显示线路不一致时，才会判为泄露。",
+  why_ck_webrtc: "普通家庭或移动网络下，第二个地址通常是运营商的另一出口，只记为提示（info）；VPN 或机房出口上的第二个地址才按泄露处理。也可能是你的 IPv6 地址。",
+  why_ck_fp: "指纹不变说明网站不用 cookie 也能认出你，不等于此刻正在被跨站跟踪。会随机化或打乱指纹的浏览器（Brave、Firefox resistFingerprinting、Tor）在这里会得到不同判定。",
+  why_os: "这一行读的是 user agent 和客户端提示。Tor Browser 和 Firefox resistFingerprinting 会向所有网站统一上报固定系统版本（Android 10、Windows 10、macOS 10.15）；改过的 user agent 也会显示在这里。",
+  why_browser: "版本来自 user agent 和客户端提示。最新版本表按月更新，正式推送也要几天，所以浏览器自己说已是最新时，在版本表或推送跟上之前仍可能显示落后。",
+  why_screen: "读的是浏览器窗口所在的那块屏幕，按 CSS 尺寸 × 缩放推算物理像素。系统缩放、浏览器缩放、多显示器，或防指纹浏览器的固定替代值，都可能让它与显示器标称分辨率不同。",
   dl_json: "JSON",
   print_pg: "打印",
   stab_h: "指纹稳定性",

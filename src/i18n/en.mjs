@@ -169,6 +169,13 @@ export default {
 
   rp_btn: "Report",
   rp_one: "The check “{c}” says: {v}. What it should say: ",
+  why_ck_tz: "Compares your device's system time zone with the IP's. A time zone you set yourself, or a fingerprint-resistant browser's fixed Iceland time, lights it too; it is a signal sites read, not proof of a proxy or VPN.",
+  why_ck_dns: "Reads the resolver that actually looked up the test name, not the DNS in your settings. Public DNS answering from the nearest site is normal (info); a mismatch is marked a leak only when another check also shows the route is inconsistent.",
+  why_ck_webrtc: "On an ordinary home or mobile line, a second address is usually the carrier's other exit and stays info. On a VPN or data-center exit it is treated as a leak; a different address can also just be your IPv6.",
+  why_ck_fp: "Staying the same means sites can recognize you without cookies; it does not mean you are being tracked across sites right now. Browsers that randomize or scramble the fingerprint (Brave, Firefox resistFingerprinting, Tor) get a different verdict here.",
+  why_os: "Read from the user agent and client hints. Tor Browser and Firefox resistFingerprinting report one fixed system version to every site (Android 10, Windows 10, macOS 10.15); a changed user agent also shows here.",
+  why_browser: "The version comes from the user agent and client hints. The newest-version table updates monthly and rollouts take days, so a browser that says it is up to date can read as behind until the table or rollout catches up.",
+  why_screen: "Reads the screen the browser window is on, in physical pixels inferred from CSS size × scale. OS scaling, browser zoom, a second monitor, or a fingerprint-resistant browser's fixed stand-in can make it differ from the monitor's spec.",
   dl_json: "JSON",
   print_pg: "Print",
   stab_h: "Fingerprint stability",

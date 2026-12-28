@@ -57,6 +57,9 @@ const handle = async (req, res) => {
     // and opt into the shell's event counter: the next-steps block only beacons when the shell announces one
     if ((path.endsWith("/") || extname(path) === ".html") && q.has("events"))
       body = Buffer.from(String(body).replace("</head>", '<meta name="shortener" content="https://s.test/"></head>'));
+    // and opt into the shell's check meta: the verdict then links to Network Checkup in the page's language
+    if ((path.endsWith("/") || extname(path) === ".html") && q.has("check"))
+      body = Buffer.from(String(body).replace("</head>", '<meta name="check" content="https://check.1ms.dog"></head>'));
     res.writeHead(200, { "content-type": TYPES[extname(path)] || (path.endsWith("/") ? TYPES[".html"] : "application/octet-stream") }); res.end(body);
   } catch (e) { res.writeHead(404); res.end(); }
 };
@@ -72,6 +75,8 @@ let exe = null;
 for (const c of CANDIDATES) { try { await access(c); exe = c; break; } catch (e) {} }
 if (!exe) { console.error("No Chrome or Edge found; set CHROME_PATH."); process.exit(1); }
 const browserArgs = ["--no-sandbox", "--use-fake-ui-for-media-stream",
+  // the host rules below must apply to every request, not go out through the machine's system proxy
+  "--no-proxy-server",
   // pages run side by side: none is throttled for being in the background
   "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
   // only these servers answer: every other name fails to resolve at once, as a blocked network would (in the browser, not
@@ -286,6 +291,108 @@ console.log("progressive intro");
   await page.close();
 }
 
+await freshBrowser();
+// Network Checkup beside the verdict: one link, same language, only when the host announces check and not in its frame.
+console.log("checkup link");
+{
+  const { page, errors } = await open(`${base}/zh-cn/?check=1`);
+  await page.waitForFunction(() => !document.querySelector("#rerun").disabled, { timeout: 30000 }).catch(() => fail("checkup link", "the run never finished"));
+  const r = await page.evaluate(() => {
+    const a = document.querySelector("#checkGo");
+    return { n: document.querySelectorAll("#checkGo").length, hidden: a.hidden, href: a.getAttribute("href"), target: a.getAttribute("target"), text: a.textContent.trim(), inActs: !!a.closest(".v-acts") };
+  });
+  for (const e of errors) fail("checkup link", "script error: " + e);
+  if (r.n !== 1) fail("checkup link", "expected one checkup entry, found " + r.n);
+  if (r.hidden || !r.inActs) fail("checkup link", "the checkup link is not beside the verdict: " + JSON.stringify(r));
+  if (r.href !== "https://check.1ms.dog/zh-cn/") fail("checkup link", "the link is not the same-language check page: " + r.href);
+  if (r.target !== "_blank" || !r.text) fail("checkup link", "the link lacks target or text: " + JSON.stringify(r));
+  const plain = await open(`${base}/?lang=en`);
+  await plain.page.waitForFunction(() => !document.querySelector("#rerun").disabled, { timeout: 30000 }).catch(() => fail("checkup link", "the plain run never finished"));
+  if (!(await plain.page.evaluate(() => document.querySelector("#checkGo").hidden))) fail("checkup link", "the checkup link shows without the host meta");
+  for (const e of plain.errors) fail("checkup link", "script error: " + e);
+  await plain.page.close();
+  await page.close();
+}
+
+// The rows visitors report most carry a visible why line, and the report keeps the current judgment in words.
+console.log("why lines and report context");
+{
+  const { page, errors } = await open(`${base}/?lang=en`, () => { window.msOpenReport = () => {}; });
+  await page.waitForFunction(() => !document.querySelector("#rerun").disabled, { timeout: 30000 }).catch(() => fail("why lines", "the run never finished"));
+  const r = await page.evaluate(() => {
+    const hints = [...document.querySelectorAll(".pwhy, .ck-why")].map(x => {
+      const cs = getComputedStyle(x), b = x.getBoundingClientRect();
+      return { cls: x.className, text: x.textContent.trim(), w: b.width, h: b.height, sw: x.scrollWidth, cw: x.clientWidth, to: cs.textOverflow };
+    });
+    const tzBtn = document.querySelector('.ckr[data-c="tz"] .ck-rp'), prefill = tzBtn ? tzBtn.getAttribute("data-ms-report") || "" : "";
+    if (tzBtn) tzBtn.click();
+    const one = window.msReport && window.msReport();
+    document.querySelector("#rpRead").click();
+    const pageLevel = window.msReport && window.msReport();
+    return { hints, prefill, one, pageLevel };
+  });
+  for (const e of errors) fail("why lines", "script error: " + e);
+  if (r.hints.length !== 7) fail("why lines", `expected 7 why lines, found ${r.hints.length}`);
+  for (const h of r.hints) {
+    if (!h.text || h.h < 10 || h.w < 40) fail("why lines", `a why line is empty or hidden: ${JSON.stringify(h)}`);
+    if (h.sw > h.cw + 1 || /ellipsis/.test(h.to)) fail("why lines", `a why line is cut: ${JSON.stringify(h)}`);
+  }
+  if (!/Time zone vs IP/.test(r.prefill)) fail("why lines", "the check report prefill lacks the check context: " + r.prefill);
+  if (!r.one || r.one.data.check !== "tz") fail("why lines", "a check-row report did not carry which check it is about");
+  if (!r.one || !r.one.data.verdicts || !r.one.data.verdicts.tz || !r.one.summary.includes(r.one.data.verdicts.tz.slice(0, 20))) fail("why lines", "the report lacks the current verdict context");
+  if (!r.pageLevel || r.pageLevel.data.check) fail("why lines", "a page-level report kept a check-row context");
+  if (!r.pageLevel || !r.pageLevel.data.verdicts || !Object.keys(r.pageLevel.data.verdicts).length) fail("why lines", "a page-level report carries no flagged verdicts");
+  await page.close();
+}
+
+// Old-kernel floor: the APIs Chrome 57 / Safari 11 lack are removed before the page script runs; the run, the share
+// dialog and the help must still work through the compat shims and the guarded fallbacks.
+await freshBrowser();
+console.log("old browser floor: removed APIs");
+{
+  const { page, errors } = await open(`${base}/?lang=en`, () => {
+    try { delete window.globalThis; } catch (e) {}
+    try { delete window.AbortSignal; } catch (e) {}
+    try { delete window.AbortController; } catch (e) {}
+    try { delete Object.fromEntries; } catch (e) {}
+    try { delete Promise.prototype.finally; } catch (e) {}
+    try { delete Promise.allSettled; } catch (e) {}
+    try { delete window.CSS; } catch (e) {}
+    try { delete CSS.supports; } catch (e) {}
+    try { Object.defineProperty(window.crypto, "randomUUID", { configurable: true, value: undefined }); } catch (e) {}
+    try { delete Intl.DisplayNames; } catch (e) {}
+    try { delete Intl.PluralRules; } catch (e) {}
+    try { delete Intl.RelativeTimeFormat; } catch (e) {}
+    try { Object.defineProperty(navigator, "userAgentData", { configurable: true, value: undefined }); } catch (e) {}
+    window.msOpenReport = () => {};
+  });
+  await page.waitForFunction(() => !document.querySelector("#rerun").disabled, { timeout: 30000 }).catch(() => fail("old browser", "the run never finished"));
+  const r = await page.evaluate(() => ({
+    waiting: document.querySelectorAll(".bl.wait").length,
+    rows: [...document.querySelectorAll(".pr[data-s]")].map(x => [x.dataset.s, x.querySelector(".pa").textContent]),
+    checks: [...document.querySelectorAll(".ckr")].map(x => [x.dataset.c, x.className]),
+    story: document.querySelector("#story").textContent,
+    shim: [typeof Object.fromEntries, typeof Promise.prototype.finally, typeof (window.AbortSignal && AbortSignal.timeout)],
+  }));
+  for (const e of errors) fail("old browser", "script error: " + e);
+  if (r.waiting) fail("old browser", `${r.waiting} blanks still waiting`);
+  if (r.rows.some(([, v]) => !v.trim() || v === "…")) fail("old browser", "a sniffer row stayed empty");
+  if (r.checks.length !== CHECKS.length + PROTO.length || r.checks.some(([, c]) => !/st-/.test(c))) fail("old browser", "a check was not judged");
+  if (/\{\w+\}|undefined|null|NaN/.test(r.story)) fail("old browser", "the portrait has a leftover: " + r.story.slice(0, 80));
+  if (r.shim.some(x => x !== "function")) fail("old browser", "a compat shim is missing: " + r.shim.join(", "));
+  await page.click("#share");
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.ms-share"); return d && d.open && d.querySelector(".ms-share-link input").value; }, { timeout: 8000 })
+    .catch(() => fail("old browser", "the share dialog did not open with the removed APIs"));
+  const link = await page.$eval("dialog.ms-share .ms-share-link input", x => x.value).catch(() => "");
+  if (!/\/r\/\d+\./.test(link)) fail("old browser", "the share link is empty: " + link);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.ms-share"); return !d || !d.open; }, { timeout: 3000 }).catch(() => fail("old browser", "the share dialog did not close on Escape"));
+  await page.click("#helpBtn");
+  await page.waitForFunction(() => !document.querySelector("#help").hidden && document.querySelector("#helpC").textContent.trim().length > 20, { timeout: 5000 }).catch(() => fail("old browser", "help did not open"));
+  for (const e of errors) fail("old browser", "script error: " + e);
+  await page.close();
+}
+
 // The visitor's report (1ms-shell#88): navigator.getBattery replaced with a stub, so a desktop read like a laptop.
 // The lie check sees the swap, so the battery cannot name the device; and a NaN level is no reading at all, so no
 // NaN may reach the page. A laptop-shaped stub (0.62, charging) would decide "laptop" if either defence failed.
@@ -421,9 +528,15 @@ await pool(LANGS, N, async ([lang, slug], base) => {
     const s = await open(link, () => { window.msOpenReport = () => {}; });
     await s.page.waitForSelector("html.shared", { timeout: 5000 }).catch(() => fail("share", "shared view not shown"));
     await s.page.waitForSelector(".ms-recv", { timeout: 5000 }).catch(() => {});   // the banner comes with the component
+    const bannerAt = () => s.page.evaluate(() => {
+      const el = document.querySelector(".ms-recv"), hero = document.querySelector(".hero");
+      if (!el || !hero) return null;
+      const r = el.getBoundingClientRect(), hr = hero.getBoundingClientRect(), cs = getComputedStyle(el);
+      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, vw: innerWidth, vh: innerHeight, heroTop: hr.top,
+        visible: cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0, button: !!el.querySelector(".ms-recv-b") };
+    });
     const v = await s.page.evaluate(() => ({ waiting: document.querySelectorAll(".bl.wait").length, city: document.querySelector('.bl[data-b="city"]').textContent, fp: document.querySelector("#fpId").textContent,
-      story: document.querySelector("#story").textContent, mine: !document.querySelector("#mine").hidden, reportHidden: document.querySelector("#rpRead").hidden,
-      banner: !!document.querySelector(".ms-recv .ms-recv-b") }));
+      story: document.querySelector("#story").textContent, mine: !document.querySelector("#mine").hidden, reportHidden: document.querySelector("#rpRead").hidden }));
     if (!v.reportHidden) fail("share", "the report entry showed on a shared portrait, where there is no result of the viewer's own");
     for (const e of s.errors) fail("share", "script error: " + e);
     if (v.waiting) fail("share", `${v.waiting} blanks still waiting`);
@@ -431,7 +544,15 @@ await pool(LANGS, N, async ([lang, slug], base) => {
     if (v.fp !== "•••") fail("share", `fingerprint shows "${v.fp}"`);
     if (/\{\w+\}|undefined|null|NaN/.test(v.story)) fail("share", "portrait has a leftover");
     if (!v.mine) fail("share", "no \"check mine\" button");
-    if (!v.banner) fail("share", "no banner from the share component above the shared portrait");
+    for (const [where, width, height] of [["desktop", 1280, 900], ["phone", 390, 844]]) {
+      await s.page.setViewport({ width, height });
+      await new Promise(r => setTimeout(r, 150));
+      const b = await bannerAt();
+      if (!b || !b.visible || !b.button) fail("share", `${where}: no visible banner with its button: ${JSON.stringify(b)}`);
+      else if (b.top < -1 || b.bottom > b.vh || b.left < -1 || b.right > b.vw + 1) fail("share", `${where}: the banner is outside the first screen: ${JSON.stringify(b)}`);
+      else if (b.bottom > b.heroTop + 1) fail("share", `${where}: the banner is not above the shared result: ${JSON.stringify(b)}`);
+      else if (where === "phone" && b.bottom - b.top > 180) fail("share", `phone: the banner is too tall (${Math.round(b.bottom - b.top)} px): ${JSON.stringify(b)}`);
+    }
     await s.page.close();
   }
   await page.close();

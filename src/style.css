@@ -460,7 +460,8 @@ html.shared .todo, html[data-who-embed] .todo { display: none; }
   .ckr { grid-template-columns: 18px minmax(0, 1fr) auto; align-items: start; padding: 7px 0; }
   .ck-l { grid-column: 2; }
   .ck-btns { grid-column: 3; grid-row: 1; }
-  .ck-v, .ck-acts { grid-column: 2 / -1; }
+  .ck-v, .ck-acts, .ck-why { grid-column: 2 / -1; }
+  .ck-why { margin: 2px 0 4px; }
   /* (the height kept for a second line is a blank line under every short verdict; the list is far below the first
      screen on a phone, so nothing there moves what the visitor is reading) */
   .ck-v { min-height: 0; }
@@ -567,6 +568,10 @@ button.pa-go { border: 0; background: none; padding: 0; cursor: pointer; }
 .pnote:empty { visibility: hidden; }
 .pnote.lie { color: var(--warn); }
 .pnote-s { display: none; }
+/* a short "why this way / common exception" line under a reading or check: always visible, wraps in full, never cut */
+.pwhy, .ck-why { grid-column: 1 / -1; min-width: 0; font: 12px/1.5 var(--f-ui); color: var(--muted); overflow-wrap: anywhere; }
+.pwhy { margin-top: 1px; }
+.ck-why { margin: 2px 0 4px 28px; }
 .pr.lit { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 6px; background: var(--ink-soft); }
 .pr.lit + .pr, .pr.lit { border-top-color: transparent; }
 .masked .pr[data-sens] .pa, .masked .bl[data-b="city"], .masked .ckr[data-c="webrtc"] .ck-v { filter: blur(6px); }

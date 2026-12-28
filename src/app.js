@@ -2336,10 +2336,16 @@ import { exifOf } from "./exif.mjs";
       // (the grade the page shows, in the scene the visitor is in: the same report said "1 处" from the page and a grade
       // counted over every check, two readings of one run (#164))
       const c = (R.srv && R.srv.cf) || {}, gr = grade(R.ck, CHECKS.filter(id => R.ck[id] && counted(id))), hi = R.hi || {};
+      const sep = /^(zh|ja)/.test(LANG) ? "：" : ": ", flagged = id => R.ck[id] && (R.ck[id][0] === "bad" || R.ck[id][0] === "warn");
+      const verdictOf = id => ((CK[id] && CK[id].querySelector(".ck-v") || {}).textContent || "").trim();
+      // the verdict text of the check this report came from, and of every check that gave the visitor away: the report
+      // keeps the current judgment in words, not only the internal key and vars (#205, #203, #200)
+      const verdicts = {};
+      for (const id of [...CHECKS, ...PROTO]) if (R.ck[id] && (id === one || flagged(id))) verdicts[id] = verdictOf(id);
       // the screen as it is now, in physical pixels with the CSS size and ratio (the most reported reading)
       const sc = screen.width ? physicalScreen(screen.width, screen.height, devicePixelRatio || 1, { w: innerWidth, h: innerHeight }).join("×") + " (" + screen.width + "×" + screen.height + " @" + (devicePixelRatio || 1) + "x)" : R.screen;
-      const summary = [$("#vHead").textContent, t("grade_v", { g: gr.grade }), R.osTxt, R.browser, sc, R.gpuSoft ? R.gpuRaw : R.gpu].filter(Boolean).join(" · ").slice(0, 300);
-      const data = { portrait: sharedPortrait(false), raw: { wgpu: R.wgpu ? [R.wgpuLo, R.wgpu] : null,
+      const summary = [one ? t("c_" + one) + sep + verdictOf(one) : null, $("#vHead").textContent, t("grade_v", { g: gr.grade }), R.osTxt, R.browser, sc, R.gpuSoft ? R.gpuRaw : R.gpu].filter(Boolean).join(" · ").slice(0, 300);
+      const data = { portrait: sharedPortrait(false), ...(one ? { check: one } : {}), ...(Object.keys(verdicts).length ? { verdicts } : {}), raw: { wgpu: R.wgpu ? [R.wgpuLo, R.wgpu] : null,
         gpu: R.gpuRaw || null, screen: [screen.width, screen.height, devicePixelRatio], hints: { platform: hi.platform, platformVersion: hi.platformVersion, model: hi.model, mobile: hi.mobile },
         engine: R.engine || null, lies: R.lies && R.lies.list.length ? R.lies.list.slice(0, 12) : undefined, kbd: R.kbd || null, sysFonts: R.sysFonts || [], voices: [...new Set((R.voices || []).map(v => v.split(/[-_]/)[0]))],
         tz: R.tz, langs: R.langs, rtt: [R.rttB == null ? null : Math.round(R.rttB), c.clientTcpRtt || null], http: c.httpProtocol || null,
@@ -2348,7 +2354,6 @@ import { exifOf } from "./exif.mjs";
       // card, the time zone check, the screen, the language check, the system, the system languages, the browser, then
       // any other check that gave them away (the reports so far, most frequent first). Only for a page-level report:
       // one opened from a check's own row is about that check, and a page-wide candidate contradicts it
-      const sep = /^(zh|ja)/.test(LANG) ? "：" : ": ", flagged = id => R.ck[id] && (R.ck[id][0] === "bad" || R.ck[id][0] === "warn");
       // (the candidates follow the scene too: a check greyed out and left out of the count is not one to say was wrong)
       const reading = (id, v) => v ? [t("s_" + id), v] : null, check = id => counted(id) && flagged(id) ? [t("c_" + id), CK[id].querySelector(".ck-v").textContent] : null;
       const picks = one ? undefined : [reading("gpu", R.gpuSoft ? R.gpuRaw : R.gpu || R.gpuRaw), check("tz"), reading("screen", sc), check("lang"), reading("os", R.osTxt), check("syslang"),

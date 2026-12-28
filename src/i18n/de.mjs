@@ -168,6 +168,13 @@ export default {
 
   rp_btn: "Melden",
   rp_one: "Die Prüfung „{c}“ sagt: {v}. Was sie sagen sollte: ",
+  why_ck_tz: "Vergleicht die Systemzeitzone des Geräts mit der Zeitzone der IP. Eine selbst eingestellte Zeitzone oder die feste Island-Zeit fingerprint-resistenter Browser löst sie ebenfalls aus; es ist ein Signal, das Seiten lesen, kein Beweis für Proxy oder VPN.",
+  why_ck_dns: "Liest den Resolver, der den Testnamen tatsächlich aufgelöst hat, nicht das DNS in den Einstellungen. Dass ein öffentliches DNS vom nächstgelegenen Standort antwortet, ist normal (info); eine Abweichung gilt nur dann als Leck, wenn eine andere Prüfung ebenfalls eine unstimmige Route zeigt.",
+  why_ck_webrtc: "Auf einem gewöhnlichen Heim- oder Mobilanschluss ist eine zweite Adresse meist der andere Ausgang des Providers und bleibt info. Bei einem VPN- oder Rechenzentrumsausgang gilt sie als Leck; es kann auch einfach die IPv6-Adresse sein.",
+  why_ck_fp: "Gleich bleibend heißt, dass Seiten dich ohne Cookies erkennen können, nicht dass du gerade jetzt seitenübergreifend verfolgt wirst. Browser, die den Fingerabdruck zufällig machen oder verwischen (Brave, Firefox resistFingerprinting, Tor), erhalten hier ein anderes Urteil.",
+  why_os: "Gelesen aus User-Agent und Client-Hints. Tor Browser und Firefox resistFingerprinting melden jeder Seite eine feste Systemversion (Android 10, Windows 10, macOS 10.15); ein geänderter User-Agent erscheint hier ebenfalls.",
+  why_browser: "Die Version kommt aus User-Agent und Client-Hints. Die Tabelle der neuesten Versionen wird monatlich aktualisiert und Ausrollen dauert Tage, daher kann ein Browser, der sich als aktuell meldet, noch als veraltet erscheinen, bis Tabelle oder Ausrollen nachziehen.",
+  why_screen: "Liest den Bildschirm, auf dem das Browserfenster liegt, in physischen Pixeln, geschätzt aus CSS-Größe × Skalierung. Systemskalierung, Browser-Zoom, ein zweiter Monitor oder der feste Ersatzwert eines fingerprint-resistenten Browsers können von der angegebenen Auflösung des Monitors abweichen.",
   dl_json: "JSON",
   print_pg: "Drucken",
   stab_h: "Stabilität des Fingerabdrucks",
